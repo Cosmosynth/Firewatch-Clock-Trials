@@ -9,8 +9,6 @@
     <title>Firewatch Dashboard — Fan-Made Study Clock, Pomodoro & Ranger Log</title>
     <meta name="description"
         content="A fan-made Firewatch-inspired study dashboard with a live clock, Pomodoro timer, stopwatch, Ranger Log, and the original soundtrack." />
-    <meta name="keywords"
-        content="dashboard, study pomodoro, study clock, study timer, firewatch, firewatch dashboard, firewatch clock, firewatch timer, firewatch wallpaper, firewatch aesthetic, firewatch inspired, firewatch game, firewatch background, firewatch desktop, firewatch pomodoro, firewatch productivity, firewatch ambient, firewatch ost, firewatch soundtrack, firewatch music, campo santo, firewatch art style, firewatch sunset, firewatch night, firewatch lookout tower, firewatch online, firewatch web app, firewatch theme, firewatch browser, aesthetic clock, aesthetic dashboard, ambient productivity, lo-fi dashboard, nature dashboard, forest dashboard, ranger dashboard, national park aesthetic, wilderness clock, productivity dashboard, focus timer, study dashboard, pomodoro study clock, firewatch study timer" />
     <meta name="author" content="Hasya" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="googlebot" content="index, follow" />
@@ -23,21 +21,70 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="format-detection" content="telephone=no" />
 
+    <!-- ====== SHARED LOGIC (classic scripts: the page still opens from disk) ====== -->
+    <script src="js/settings-logic.js"></script>
+    <script src="js/scene-phase.js"></script>
+
     <!-- ====== APPLY SAVED VISUAL PREFERENCES BEFORE FIRST PAINT ====== -->
     <script>
         (function () {
             try {
-                var raw = localStorage.getItem('fw.settings.v1');
-                var settings = raw ? JSON.parse(raw) : {};
-                if (settings.theme) {
-                    document.documentElement.setAttribute('data-theme', settings.theme);
+                var rawV2 = null;
+                var rawV1 = null;
+                try { rawV2 = JSON.parse(localStorage.getItem('fw.settings.v2') || 'null'); } catch (error) { /* ignore */ }
+                try { rawV1 = JSON.parse(localStorage.getItem('fw.settings.v1') || 'null'); } catch (error) { /* ignore */ }
+
+                var settings = window.FWSettings
+                    ? window.FWSettings.migrateSettings(rawV2, rawV1)
+                    : Object.assign({
+                        theme: 'sunset',
+                        backgroundMode: 'wallpaper',
+                        sceneMode: 'auto',
+                        scrim: 0,
+                        showSeconds: false,
+                        showDate: true,
+                        use24h: false
+                    }, rawV2 || rawV1 || {});
+
+                var root = document.documentElement;
+                var theme = settings.theme;
+                var backgroundUrl = null;
+
+                if (window.FWSettings) {
+                    root.setAttribute('data-theme', theme);
+                    backgroundUrl = window.FWSettings.themeWallpaper(theme);
                 }
-                document.documentElement.setAttribute(
-                    'data-clock-format',
-                    settings.use24h ? '24' : '12'
-                );
+
+                if (window.FWSettings && window.FWScene) {
+                    var phase = window.FWScene.phaseAt(
+                        new Date(),
+                        settings.backgroundMode === 'scene' ? settings.sceneMode : 'auto'
+                    );
+                    if (settings.backgroundMode === 'auto') {
+                        theme = window.FWSettings.themeForBucket(phase.bucket);
+                        root.setAttribute('data-theme', theme);
+                    }
+                    backgroundUrl = settings.backgroundMode === 'scene'
+                        ? window.FWScene.frameSrc(phase.index)
+                        : window.FWSettings.themeWallpaper(theme);
+                }
+
+                root.setAttribute('data-clock-format', settings.use24h ? '24' : '12');
+                root.setAttribute('data-show-seconds', settings.showSeconds ? 'true' : 'false');
+                root.setAttribute('data-show-date', settings.showDate ? 'true' : 'false');
+                root.style.setProperty('--scrim', String((Number(settings.scrim) || 0) / 100));
+
+                if (backgroundUrl) {
+                    root.style.setProperty('--bg-image', 'url("' + backgroundUrl + '")');
+                    var preload = document.createElement('link');
+                    preload.rel = 'preload';
+                    preload.as = 'image';
+                    preload.href = backgroundUrl;
+                    document.head.appendChild(preload);
+                }
+
                 if (sessionStorage.getItem('fw-visited') === '1') {
-                    document.documentElement.classList.add('fw-visited');
+                    root.classList.add('fw-visited');
                 }
             } catch (error) {
                 /* Storage can be unavailable in private browsing. */
@@ -56,12 +103,18 @@
     <meta property="og:site_name" content="Firewatch Dashboard" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://firewatch-outpost.vercel.app/" />
+    <meta property="og:image" content="https://firewatch-outpost.vercel.app/wallpapers/og-cover.webp" />
+    <meta property="og:image:type" content="image/webp" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Firewatch Dashboard over a sunset lookout tower" />
 
     <!-- ====== TWITTER CARD ====== -->
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Firewatch Dashboard — Fan-Made Study Clock, Pomodoro & Ranger Log" />
     <meta name="twitter:description"
         content="A fan-made Firewatch-inspired focus dashboard with a live clock, Pomodoro, stopwatch, Ranger Log, and original soundtrack." />
+    <meta name="twitter:image" content="https://firewatch-outpost.vercel.app/wallpapers/og-cover.webp" />
 
     <!-- ====== JSON-LD STRUCTURED DATA ====== -->
     <script type="application/ld+json">
@@ -166,7 +219,8 @@
         rel="stylesheet" />
 
     <!-- ====== PRELOAD CRITICAL ASSETS ====== -->
-    <link rel="preload" href="wallpapers/sunset-bg.jpg" as="image" />
+    <!-- The wallpaper preload is injected by the boot script above, so it
+         always matches the saved theme or the current scene frame. -->
     <link rel="preload" href="style.css" as="style" />
     <link rel="preload" href="script.js" as="script" />
 
@@ -175,28 +229,20 @@
 
 <body itemscope itemtype="https://schema.org/WebApplication">
 
-    <!-- Background Layers -->
-    <div class="bg-layer bg-sunset"></div>
-    <div class="bg-layer bg-night"></div>
-    <div class="bg-layer bg-evening"></div>
-    <div class="bg-layer bg-abstract-mountains"></div>
-    <div class="bg-layer bg-black-sunset"></div>
-    <div class="bg-layer bg-campo-santo"></div>
-    <div class="bg-layer bg-forest-green"></div>
-    <div class="bg-layer bg-forest-night"></div>
-    <div class="bg-layer bg-pencil"></div>
-    <div class="bg-layer bg-cabin-view"></div>
-    <div class="bg-layer bg-lakeside-sunrise"></div>
-    <div class="bg-layer bg-lakeside-sunset"></div>
-    <div class="bg-layer bg-minimal-sunrise"></div>
-    <div class="bg-layer bg-valley"></div>
-    <div class="bg-layer bg-boat-sea-red"></div>
+    <!-- Background: two opaque layers crossfade, so only the current and next
+         image are ever fetched. The scrim is a separate, adjustable dimmer. -->
+    <div class="bg-stack" aria-hidden="true">
+        <div class="bg-layer" data-bg-layer="0"></div>
+        <div class="bg-layer" data-bg-layer="1"></div>
+    </div>
+    <div class="bg-scrim" aria-hidden="true"></div>
 
     <!-- Particle Canvas -->
     <canvas id="particle-canvas" aria-hidden="true"></canvas>
 
     <!-- ====== WELCOME SCREEN ====== -->
-    <div class="welcome-overlay" id="welcome-overlay">
+    <div class="welcome-overlay" id="welcome-overlay" role="dialog" aria-modal="true"
+        aria-labelledby="welcome-title">
         <div class="welcome-icon">
             <svg viewBox="0 0 64 64">
                 <polygon points="32,4 36,24 32,20 28,24" />
@@ -210,7 +256,7 @@
                 <line x1="24" y1="60" x2="40" y2="60" />
             </svg>
         </div>
-        <h1 class="welcome-title" itemprop="name">FIREWATCH DASHBOARD</h1>
+        <h1 class="welcome-title" id="welcome-title" itemprop="name">FIREWATCH DASHBOARD</h1>
         <!-- <p class="welcome-sub" itemprop="description">Firewatch-inspired clock, timer &amp; ambient productivity tool
         </p> -->
         <p class="welcome-sub" itemprop="description">"You're here, and it's beautiful, and escaping isn't always something bad."
@@ -219,7 +265,8 @@
         <div class="welcome-line"></div>
         <div class="welcome-credit">made by <span class="welcome-credit-name">Hasya (u/Wizard_1512)</span></div>
         <p class="welcome-fan">Unofficial, non-commercial fan project</p>
-        <p class="welcome-skip" id="welcome-skip">Click anywhere to enter</p>
+        <button class="welcome-btn" id="welcome-enter" type="button">Enter the lookout</button>
+        <p class="welcome-skip" id="welcome-skip">or click anywhere</p>
     </div>
 
     <!-- ====== DASHBOARD ====== -->
@@ -258,26 +305,15 @@
                 </svg>
                 <span>Info</span>
             </button>
-            <button class="settings-btn" id="btn-clock-pos" aria-label="Move clock">
+            <button class="settings-btn" id="btn-settings" aria-label="Open settings" aria-haspopup="dialog"
+                aria-controls="settings-dialog" title="Settings (G)">
                 <svg viewBox="0 0 24 24">
-                    <title>Move Clock Position</title>
-                    <polyline points="5 9 2 12 5 15" />
-                    <polyline points="9 5 12 2 15 5" />
-                    <polyline points="19 9 22 12 19 15" />
-                    <polyline points="9 19 12 22 15 19" />
-                    <line x1="2" y1="12" x2="22" y2="12" />
-                    <line x1="12" y1="2" x2="12" y2="22" />
-                </svg>
-                <span>Move</span>
-            </button>
-            <button class="settings-btn" id="btn-theme" aria-label="Switch theme">
-                <svg viewBox="0 0 24 24">
-                    <title>Change Visual Theme</title>
-                    <circle cx="12" cy="12" r="4" />
+                    <title>Open Settings</title>
+                    <circle cx="12" cy="12" r="3" />
                     <path
-                        d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
                 </svg>
-                <span>Theme</span>
+                <span>Settings</span>
             </button>
         </div>
 
@@ -285,7 +321,9 @@
         <div class="clock-container" id="clock-container">
             <div class="clock-time" id="clock-time">
                 <span id="clock-hours">00</span><span class="clock-separator">:</span><span
-                    id="clock-minutes">00</span><span class="clock-ampm" id="clock-ampm">AM</span>
+                    id="clock-minutes">00</span><span class="clock-seconds" id="clock-seconds-wrap"
+                    aria-hidden="true"><span class="clock-separator">:</span><span id="clock-seconds">00</span></span><span
+                    class="clock-ampm" id="clock-ampm">AM</span>
             </div>
             <div class="clock-date" id="clock-date">Loading…</div>
         </div>
@@ -342,7 +380,8 @@
         </div>
 
         <!-- ====== POMODORO PANEL ====== -->
-        <div class="panel pomodoro-panel" id="pomodoro-panel">
+        <div class="panel pomodoro-panel" id="pomodoro-panel" role="region" aria-label="Pomodoro timer"
+            aria-hidden="true" inert>
             <div class="pomo-header">
                 <div class="panel-title">Pomodoro Timer</div>
                 <div class="pomo-header-btns">
@@ -429,7 +468,8 @@
         </div>
 
         <!-- ====== STOPWATCH PANEL ====== -->
-        <div class="panel stopwatch-panel" id="stopwatch-panel">
+        <div class="panel stopwatch-panel" id="stopwatch-panel" role="region" aria-label="Stopwatch"
+            aria-hidden="true" inert>
             <div class="panel-title">Stopwatch</div>
             <div class="timer-display" id="sw-display">00:00<span style="font-size:1.4rem;opacity:0.5">.00</span></div>
             <div class="timer-controls">
@@ -443,7 +483,8 @@
         </div>
 
         <!-- ====== RANGER LOG PANEL ====== -->
-        <div class="panel ranger-panel" id="ranger-panel">
+        <div class="panel ranger-panel" id="ranger-panel" role="region" aria-label="Ranger Log"
+            aria-hidden="true" inert>
             <div class="ranger-header">
                 <div class="panel-title">Ranger Log</div>
                 <span class="ranger-count" id="ranger-count">0 / 0</span>
@@ -462,7 +503,8 @@
         </div>
 
         <!-- ====== MUSIC PANEL (Firewatch OST) ====== -->
-        <div class="panel music-panel" id="music-panel">
+        <div class="panel music-panel" id="music-panel" role="region" aria-label="Music player"
+            aria-hidden="true" inert>
             <div class="music-mode-toggle">
                 <button class="mode-btn active" id="mode-ost">Firewatch OST</button>
                 <button class="mode-btn" id="mode-lofi">Lofi Live</button>
@@ -540,7 +582,8 @@
                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                     <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
                 </svg>
-                <input type="range" class="volume-slider" id="volume-slider" min="0" max="100" value="60" />
+                <input type="range" class="volume-slider" id="volume-slider" min="0" max="100" value="60"
+                    aria-label="Volume" aria-valuetext="60%" />
             </div>
 
 
@@ -551,10 +594,10 @@
                     <polyline points="6 9 12 15 18 9" />
                 </svg>
             </button>
-            <div class="ost-tracklist" id="ost-tracklist">
+            <div class="ost-tracklist" id="ost-tracklist" role="group" aria-label="Firewatch OST tracks">
                 <!-- populated by JS -->
             </div>
-            <div class="lofi-tracklist" id="lofi-tracklist">
+            <div class="lofi-tracklist" id="lofi-tracklist" role="group" aria-label="Radio stations">
                 <!-- populated by JS -->
             </div>
         </div>
@@ -581,6 +624,138 @@
         </div>
 
     </main>
+
+    <!-- ====== SETTINGS ====== -->
+    <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+        <header class="settings-head">
+            <div>
+                <p class="settings-eyebrow">Dashboard</p>
+                <h2 class="settings-title" id="settings-title">Settings</h2>
+            </div>
+            <button class="settings-close" id="settings-close" type="button" aria-label="Close settings">&times;</button>
+        </header>
+
+        <div class="settings-body">
+            <section class="settings-section" aria-labelledby="settings-background-title">
+                <h3 id="settings-background-title">Background</h3>
+                <p class="settings-hint">A still wallpaper, the lake following your clock, or a theme that follows
+                    the time of day.</p>
+                <div class="settings-mode-grid" id="settings-bg-modes" role="group" aria-label="Background source">
+                    <button class="settings-mode" type="button" data-bg-mode="wallpaper" aria-pressed="true">
+                        <strong>Wallpaper</strong>
+                        <small>A still Firewatch scene</small>
+                    </button>
+                    <button class="settings-mode" type="button" data-bg-mode="scene" aria-pressed="false">
+                        <strong>Live scene</strong>
+                        <small>96 frames through the day</small>
+                    </button>
+                    <button class="settings-mode" type="button" data-bg-mode="auto" aria-pressed="false">
+                        <strong>Auto theme</strong>
+                        <small>Four moods by the clock</small>
+                    </button>
+                </div>
+
+                <div class="settings-sub" id="settings-theme-block">
+                    <h4>Theme</h4>
+                    <div class="theme-grid" id="theme-grid" role="group" aria-label="Theme"></div>
+                </div>
+
+                <div class="settings-sub" id="settings-scene-block" hidden>
+                    <h4>Live scene</h4>
+                    <div class="scene-card">
+                        <img src="scene/lake-thumb.webp" alt="" width="480" height="270" loading="lazy" />
+                        <div>
+                            <strong>Lake</strong>
+                            <small>96 frames, one every fifteen minutes</small>
+                        </div>
+                    </div>
+                    <div class="settings-row">
+                        <span>Time</span>
+                        <div class="settings-segmented" id="scene-mode-row" role="group" aria-label="Scene time">
+                            <button type="button" data-scene-mode="auto" aria-pressed="true">Auto</button>
+                            <button type="button" data-scene-mode="dawn" aria-pressed="false">Dawn</button>
+                            <button type="button" data-scene-mode="day" aria-pressed="false">Day</button>
+                            <button type="button" data-scene-mode="dusk" aria-pressed="false">Dusk</button>
+                            <button type="button" data-scene-mode="night" aria-pressed="false">Night</button>
+                        </div>
+                    </div>
+                </div>
+
+                <label class="settings-range" for="settings-scrim">
+                    <span>Dim background</span>
+                    <output id="settings-scrim-value" for="settings-scrim">0%</output>
+                    <input type="range" id="settings-scrim" min="0" max="70" step="1" value="0" />
+                </label>
+
+                <div class="settings-row">
+                    <span>Fireflies</span>
+                    <div class="settings-segmented" id="settings-particles" role="group" aria-label="Fireflies">
+                        <button type="button" data-particles="off" aria-pressed="false">Off</button>
+                        <button type="button" data-particles="subtle" aria-pressed="false">Subtle</button>
+                        <button type="button" data-particles="normal" aria-pressed="true">Normal</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="settings-section" aria-labelledby="settings-clock-title">
+                <h3 id="settings-clock-title">Clock</h3>
+                <div class="settings-row">
+                    <label for="settings-format">Format</label>
+                    <select id="settings-format">
+                        <option value="12">12-hour</option>
+                        <option value="24">24-hour</option>
+                    </select>
+                </div>
+                <label class="settings-check">
+                    <input type="checkbox" id="settings-seconds" />
+                    <span>Show seconds</span>
+                </label>
+                <label class="settings-check">
+                    <input type="checkbox" id="settings-date" />
+                    <span>Show date</span>
+                </label>
+                <div class="settings-row">
+                    <span>Position</span>
+                    <div class="settings-segmented" id="settings-clock-pos" role="group" aria-label="Clock position">
+                        <button type="button" data-pos="center" aria-pressed="true">Center</button>
+                        <button type="button" data-pos="top" aria-pressed="false">Top</button>
+                        <button type="button" data-pos="bottom-left" aria-pressed="false">Bottom left</button>
+                    </div>
+                </div>
+                <button class="settings-secondary" id="settings-reset-clockxy" type="button">Reset custom
+                    position</button>
+            </section>
+
+            <section class="settings-section" aria-labelledby="settings-sound-title">
+                <h3 id="settings-sound-title">Sound</h3>
+                <div class="settings-row">
+                    <label for="settings-music-mode">Default music</label>
+                    <select id="settings-music-mode">
+                        <option value="ost">Firewatch OST</option>
+                        <option value="lofi">Lofi radio</option>
+                    </select>
+                </div>
+                <label class="settings-check">
+                    <input type="checkbox" id="settings-chime" />
+                    <span>Pomodoro chime</span>
+                </label>
+                <p class="settings-hint">Master volume lives in the music panel.</p>
+            </section>
+
+            <section class="settings-section" aria-labelledby="settings-data-title">
+                <h3 id="settings-data-title">Data</h3>
+                <div class="settings-actions">
+                    <button class="settings-secondary" id="settings-export" type="button">Export backup</button>
+                    <button class="settings-secondary" id="settings-import" type="button">Import backup</button>
+                    <input type="file" id="settings-import-file" accept="application/json,.json" hidden />
+                    <button class="settings-secondary" id="settings-reset" type="button">Reset settings</button>
+                    <button class="settings-secondary settings-danger" id="settings-clear" type="button">Clear all
+                        data</button>
+                </div>
+                <p class="settings-hint" id="settings-storage">Saved in this browser only.</p>
+            </section>
+        </div>
+    </dialog>
 
     <!-- ====== ABOUT / ATTRIBUTION MODAL ====== -->
     <div class="info-overlay" id="info-overlay" aria-hidden="true">
@@ -627,11 +802,34 @@
                 aggregate page-view analytics.
             </p>
 
+            <h3>Questions</h3>
+            <details class="info-faq">
+                <summary>What is the Firewatch Dashboard?</summary>
+                <p>A fan-made productivity dashboard inspired by Firewatch. It combines a study Pomodoro, a live
+                    clock, a stopwatch, a Ranger Log, and an OST player in one calm interface.</p>
+            </details>
+            <details class="info-faq">
+                <summary>How do I use the study Pomodoro?</summary>
+                <p>Pick a focus length such as 25 or 45 minutes, start the timer, and let the ambient soundtrack
+                    help you stay in the zone. The timer keeps time in background tabs.</p>
+            </details>
+            <details class="info-faq">
+                <summary>Is this the official Firewatch clock?</summary>
+                <p>No. This is an unofficial fan tribute, not a Campo Santo or Valve product. It captures the
+                    atmosphere of the Shoshone National Forest without pretending to be official.</p>
+            </details>
+            <details class="info-faq">
+                <summary>Does the dashboard save my progress?</summary>
+                <p>Your settings, clock position, Ranger Log, and active Pomodoro session are saved locally in your
+                    browser so you can pick up where you left off.</p>
+            </details>
+
             <h3>Keyboard shortcuts</h3>
             <p>Shortcuts work when you are not typing in a field.</p>
             <div class="info-shortcuts">
+                <div class="info-shortcut"><kbd>G</kbd><span>Open settings</span></div>
                 <div class="info-shortcut"><kbd>T</kbd><span>Cycle theme</span></div>
-                <div class="info-shortcut"><kbd>M</kbd><span>Move clock</span></div>
+                <div class="info-shortcut"><kbd>M</kbd><span>Cycle clock position</span></div>
                 <div class="info-shortcut"><kbd>P</kbd><span>Pomodoro</span></div>
                 <div class="info-shortcut"><kbd>S</kbd><span>Stopwatch</span></div>
                 <div class="info-shortcut"><kbd>R</kbd><span>Ranger Log</span></div>
@@ -654,41 +852,6 @@
             </div>
         </div>
     </div>
-
-    <!-- ====== SEO CONTENT — visually hidden, search-engine visible ====== -->
-    <section class="seo-content" aria-hidden="true">
-        <h2>Firewatch Dashboard — A Fan-Made Study Pomodoro, Clock & Study Timer</h2>
-        <p>Firewatch Dashboard is a free, fan-made <strong>dashboard</strong> inspired by
-            <strong>Firewatch</strong>, the
-            award-winning first-person adventure game by <strong>Campo Santo</strong>. Built for quiet focus, this
-            <strong>study Pomodoro</strong> and <strong>study clock</strong> combination brings the wilderness
-            atmosphere of the Shoshone National Forest to your desk.
-        </p>
-        <h3>A Calm Firewatch-Inspired Workspace</h3>
-        <ul>
-            <li><strong>Aesthetic Study Clock</strong> — A real-time <strong>study clock</strong> rendered against
-                Firewatch-style sunset, evening, and night backgrounds, with draggable positioning and 12/24-hour
-                formats.</li>
-            <li><strong>Integrated Study Pomodoro</strong> — A <strong>study Pomodoro</strong> timer with preset
-                configurations (25/5, 45/5, 50/10, 90/15), custom lengths, and a four-session long-break cycle.</li>
-            <li><strong>Precise Study Timer</strong> — A dedicated <strong>stopwatch</strong> for tracking sessions with
-                millisecond precision and lap history.</li>
-            <li><strong>Firewatch OST Player</strong> — Relax with the Firewatch soundtrack by Chris Remo, with a track
-                list, shuffle, repeat, seeking, and volume controls.</li>
-            <li><strong>Firewatch-Inspired Themes</strong> — Switch between sunset, night, forest, lakeside, pencil, and
-                other backgrounds drawn from the game's atmosphere.</li>
-        </ul>
-        <h3>Why Use This Firewatch Dashboard?</h3>
-        <p>Firewatch is known for its art direction and tranquil forest scenery. This project takes that inspiration
-            and turns it into a quiet <strong>study Pomodoro</strong> and <strong>study clock</strong>. Whether you want
-            a <strong>study timer</strong> that stays out of the way or a <strong>dashboard</strong> that feels calm,
-            this fan-made workspace is built for students and fans alike.
-        </p>
-        <p>Featuring layered mountain silhouettes, warm sunset gradients, and ambient firefly effects, this
-            <strong>study dashboard</strong> is more than just a tool—it's an experience. Perfect for anyone searching
-            for a <strong>Firewatch wallpaper</strong> alternative or a dedicated <strong>study clock</strong>.
-        </p>
-    </section>
 
     <!-- ====== NOSCRIPT FALLBACK ====== -->
     <noscript>

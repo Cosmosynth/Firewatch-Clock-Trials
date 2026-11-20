@@ -6,7 +6,7 @@
     "start_url": "./",
     "scope": "./",
     "display": "standalone",
-    "background_color": "#1a1a2e",
+    "background_color": "#10131c",
     "theme_color": "#E8734A",
     "orientation": "any",
     "categories": ["productivity", "education", "utilities"],
@@ -30,12 +30,46 @@
             "purpose": "maskable"
         }
     ],
+    "shortcuts": [
+        {
+            "name": "Pomodoro",
+            "short_name": "Focus",
+            "description": "Open the study Pomodoro timer",
+            "url": "./?panel=pomodoro"
+        },
+        {
+            "name": "Ranger Log",
+            "short_name": "Log",
+            "description": "Open today's lookout checklist",
+            "url": "./?panel=ranger"
+        },
+        {
+            "name": "Music",
+            "short_name": "Music",
+            "description": "Open the Firewatch OST player",
+            "url": "./?panel=music"
+        },
+        {
+            "name": "Settings",
+            "short_name": "Settings",
+            "description": "Change the background, clock, and sound",
+            "url": "./?panel=settings"
+        }
+    ],
     "screenshots": [
         {
-            "src": "wallpapers/sunset-bg.jpg",
+            "src": "screenshots/desktop-wide.webp",
             "sizes": "1920x1080",
-            "type": "image/jpeg",
-            "label": "Firewatch Dashboard — Sunset Theme"
+            "type": "image/webp",
+            "label": "Firewatch Dashboard desktop with the Pomodoro timer",
+            "form_factor": "wide"
+        },
+        {
+            "src": "screenshots/mobile-narrow.webp",
+            "sizes": "720x1280",
+            "type": "image/webp",
+            "label": "Firewatch Dashboard on a phone with the Ranger Log",
+            "form_factor": "narrow"
         }
     ]
 }

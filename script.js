@@ -1,23 +1,15 @@
 
 /* =============================================================
-   LOCAL STORAGE — SETTINGS
+   LOCAL STORAGE — SETTINGS (v2, migrates the old v1 blob)
    ============================================================= */
-const SETTINGS_KEY = 'fw.settings.v1';
+const SETTINGS_KEY = 'fw.settings.v2';
+const LEGACY_SETTINGS_KEY = 'fw.settings.v1';
 const POMO_KEY = 'fw.pomodoro.v1';
 const RANGER_KEY = 'fw.rangerlog.v1';
 
-const DEFAULT_SETTINGS = {
-    theme: 'sunset',
-    clockPos: 'center',
-    clockXY: null,
-    use24h: false,
-    volume: 60,
-    pomoSoundOn: true,
-    pomo: { focus: 25, short: 5, long: 15 },
-    musicMode: 'ost',
-    ostIndex: 0,
-    lofiIndex: 0
-};
+const FWSettings = window.FWSettings;
+const FWScene = window.FWScene;
+const root = document.documentElement;
 
 function readJSON(key, fallback) {
     try {
@@ -36,21 +28,41 @@ function writeJSON(key, value) {
     }
 }
 
-const rawSettings = readJSON(SETTINGS_KEY, {});
-const savedSettings = rawSettings && typeof rawSettings === 'object' && !Array.isArray(rawSettings)
-    ? rawSettings
-    : {};
-const savedPomo = savedSettings.pomo && typeof savedSettings.pomo === 'object' ? savedSettings.pomo : {};
-const fwSettings = {
-    ...DEFAULT_SETTINGS,
-    ...savedSettings,
-    pomo: { ...DEFAULT_SETTINGS.pomo, ...savedPomo },
-    clockXY: savedSettings.clockXY || null
-};
+const rawV2 = readJSON(SETTINGS_KEY, null);
+const rawV1 = readJSON(LEGACY_SETTINGS_KEY, null);
+let fwSettings = FWSettings.migrateSettings(rawV2, rawV1);
 
-function saveSettings(patch) {
+// Persist the migrated shape right away so v2 becomes the source of truth.
+writeJSON(SETTINGS_KEY, fwSettings);
+
+const THEMES = FWSettings.THEME_IDS;
+let themeIndex = Math.max(0, THEMES.indexOf(fwSettings.theme));
+
+function saveSettings(patch = {}) {
     Object.assign(fwSettings, patch);
+    fwSettings = FWSettings.migrateSettings(fwSettings, null);
     writeJSON(SETTINGS_KEY, fwSettings);
+    updateStorageStatus();
+    return fwSettings;
+}
+
+function updateStorageStatus() {
+    const el = document.getElementById('settings-storage');
+    if (!el) return;
+
+    let chars = 0;
+    try {
+        [SETTINGS_KEY, POMO_KEY, RANGER_KEY].forEach((key) => {
+            const value = localStorage.getItem(key);
+            if (value) chars += key.length + value.length;
+        });
+    } catch (error) {
+        chars = 0;
+    }
+
+    el.textContent = chars
+        ? `Saved in this browser only · ${chars < 1024 ? '<1' : Math.round(chars / 1024)} KB`
+        : 'Saved in this browser only.';
 }
 
 /* Cached theme color for the particle canvas (avoids getComputedStyle per frame). */
@@ -60,6 +72,8 @@ let particleColor = 'rgba(255, 180, 100, 0.6)';
    WELCOME SCREEN
    ============================================================= */
 const welcomeOverlay = document.getElementById('welcome-overlay');
+const welcomeEnter = document.getElementById('welcome-enter');
+const dashboard = document.getElementById('dashboard');
 let welcomeDismissed = false;
 let welcomeTimer = null;
 
@@ -73,6 +87,9 @@ function dismissWelcome() {
         /* Ignore private-mode storage errors. */
     }
     welcomeOverlay.classList.add('hidden');
+    welcomeOverlay.setAttribute('aria-hidden', 'true');
+    welcomeOverlay.inert = true;
+    if (dashboard) dashboard.inert = false;
     window.setTimeout(() => {
         welcomeOverlay.style.display = 'none';
     }, 900);
@@ -91,11 +108,35 @@ try {
 
 if (alreadyVisited) {
     welcomeDismissed = true;
-    if (welcomeOverlay) welcomeOverlay.style.display = 'none';
-} else {
-    welcomeTimer = window.setTimeout(dismissWelcome, 3000);
+    if (welcomeOverlay) {
+        welcomeOverlay.style.display = 'none';
+        welcomeOverlay.setAttribute('aria-hidden', 'true');
+        welcomeOverlay.inert = true;
+    }
+} else if (welcomeOverlay) {
+    // Keep the dashboard out of the tab order until the intro is dismissed.
+    if (dashboard) dashboard.inert = true;
+
     welcomeOverlay.addEventListener('click', dismissWelcome);
-    document.addEventListener('keydown', dismissWelcome, { once: true });
+    if (welcomeEnter) {
+        welcomeEnter.addEventListener('click', (event) => {
+            event.stopPropagation();
+            dismissWelcome();
+        });
+        requestAnimationFrame(() => welcomeEnter.focus());
+    }
+
+    welcomeTimer = window.setTimeout(dismissWelcome, 4500);
+
+    document.addEventListener('keydown', (event) => {
+        if (!welcomeIsVisible()) return;
+        if (event.key === 'Tab') return;
+        // Let Enter/Space on the button follow its normal click path.
+        if (event.target === welcomeEnter && (event.key === 'Enter' || event.key === ' ')) return;
+        event.stopPropagation();
+        event.preventDefault();
+        dismissWelcome();
+    }, true);
 }
 
 
@@ -109,6 +150,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
 
 const elHours = document.getElementById('clock-hours');
 const elMinutes = document.getElementById('clock-minutes');
+const elSeconds = document.getElementById('clock-seconds');
 const elDate = document.getElementById('clock-date');
 const elAmPm = document.getElementById('clock-ampm');
 
@@ -140,7 +182,8 @@ function updateClock() {
 
     elHours.textContent = String(h).padStart(2, '0');
     elMinutes.textContent = String(now.getMinutes()).padStart(2, '0');
-    elDate.textContent = `${DAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`;
+    if (elSeconds) elSeconds.textContent = String(now.getSeconds()).padStart(2, '0');
+    if (elDate) elDate.textContent = `${DAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`;
     updateTabTitle(now);
 }
 
@@ -179,6 +222,9 @@ function setClockFormat(is24, options = {}) {
 
     if (persist) saveSettings({ use24h: is24 });
 
+    const settingsFormat = document.getElementById('settings-format');
+    if (settingsFormat) settingsFormat.value = is24 ? '24' : '12';
+
     if (!animate) {
         updateClock();
         return;
@@ -215,10 +261,9 @@ document.getElementById('clock-format-toggle').addEventListener('keydown', (e) =
 });
 
 /* =============================================================
-   THEME TOGGLE
+   THEME
    ============================================================= */
-const THEMES = ['sunset', 'night', 'evening', 'abstract-mountains', 'black-sunset', 'campo-santo', 'forest-green', 'forest-night', 'pencil', 'cabin-view', 'lakeside-sunrise', 'lakeside-sunset', 'minimal-sunrise', 'valley', 'boat-sea-red'];
-let themeIndex = Math.max(0, THEMES.indexOf(fwSettings.theme));
+let currentDomTheme = root.getAttribute('data-theme') || fwSettings.theme;
 
 function updateThemeColor() {
     const meta = document.querySelector('meta[name="theme-color"]');
@@ -227,10 +272,9 @@ function updateThemeColor() {
     if (accent) meta.setAttribute('content', accent);
 }
 
-function applyTheme(theme) {
-    const index = THEMES.indexOf(theme);
-    themeIndex = index === -1 ? 0 : index;
-    document.documentElement.setAttribute('data-theme', THEMES[themeIndex]);
+function applyDomTheme(theme) {
+    currentDomTheme = theme;
+    root.setAttribute('data-theme', theme);
     updateThemeColor();
     refreshParticleColor();
     if (typeof window.__fwRedrawParticles === 'function') {
@@ -238,33 +282,54 @@ function applyTheme(theme) {
     }
 }
 
-applyTheme(THEMES[themeIndex]);
+function chooseTheme(theme, options = {}) {
+    const { persist = true, forceWallpaper = true } = options;
+    const id = THEMES.includes(theme) ? theme : 'sunset';
+    themeIndex = THEMES.indexOf(id);
 
-document.getElementById('btn-theme').addEventListener('click', () => {
-    themeIndex = (themeIndex + 1) % THEMES.length;
-    applyTheme(THEMES[themeIndex]);
-    saveSettings({ theme: THEMES[themeIndex] });
-});
+    if (!persist) {
+        applyDomTheme(id);
+        return;
+    }
+
+    const patch = { theme: id };
+    if (forceWallpaper) patch.backgroundMode = 'wallpaper';
+    saveSettings(patch);
+    applyDomTheme(id);
+    refreshBackground({ snap: false });
+    syncSettingsUI();
+}
+
+function cycleTheme() {
+    chooseTheme(THEMES[(themeIndex + 1) % THEMES.length]);
+}
 
 /* =============================================================
-   CLOCK POSITION TOGGLE
+   CLOCK POSITION
    ============================================================= */
 const POSITIONS = ['center', 'top', 'bottom-left'];
 let posIndex = Math.max(0, POSITIONS.indexOf(fwSettings.clockPos));
-const dashboard = document.getElementById('dashboard');
 
-dashboard.setAttribute('data-clock-pos', POSITIONS[posIndex]);
+if (dashboard) {
+    dashboard.setAttribute('data-clock-pos', POSITIONS[posIndex] || 'center');
+}
 
-document.getElementById('btn-clock-pos').addEventListener('click', () => {
-    posIndex = (posIndex + 1) % POSITIONS.length;
-    dashboard.setAttribute('data-clock-pos', POSITIONS[posIndex]);
+function setClockPosition(position) {
+    if (!POSITIONS.includes(position) || !dashboard) return;
+    posIndex = POSITIONS.indexOf(position);
+    dashboard.setAttribute('data-clock-pos', position);
+    saveSettings({ clockPos: position, clockXY: null });
 
-    // Reset any manual drag when switching presets
+    // Clear any manual drag when switching presets.
     if (typeof window.__resetClockPosition === 'function') {
         window.__resetClockPosition();
     }
-    saveSettings({ clockPos: POSITIONS[posIndex], clockXY: null });
-});
+    syncSettingsUI();
+}
+
+function cycleClockPosition() {
+    setClockPosition(POSITIONS[(posIndex + 1) % POSITIONS.length]);
+}
 
 /* =============================================================
    CLOCK DRAG — freely reposition the clock anywhere
@@ -307,6 +372,7 @@ document.getElementById('btn-clock-pos').addEventListener('click', () => {
                 top: Math.round(rect.top)
             }
         });
+        syncSettingsUI();
     }
 
     function resetClockPosition() {
@@ -315,6 +381,7 @@ document.getElementById('btn-clock-pos').addEventListener('click', () => {
         clockEl.style.top = '';
         clockEl.style.transition = '';
         saveSettings({ clockXY: null });
+        syncSettingsUI();
     }
 
     function onPointerDown(e) {
@@ -411,8 +478,16 @@ const panels = {
     ranger: document.getElementById('ranger-panel'),
 };
 
+function setPanelVisibility(name, visible) {
+    const panel = panels[name];
+    if (!panel) return;
+    panel.classList.toggle('visible', visible);
+    panel.setAttribute('aria-hidden', String(!visible));
+    panel.inert = !visible;
+}
+
 function closeAllPanels() {
-    Object.values(panels).forEach(p => p.classList.remove('visible'));
+    Object.keys(panels).forEach((name) => setPanelVisibility(name, false));
     document.querySelectorAll('.toolbar-btn').forEach(b => {
         b.classList.remove('active');
         b.setAttribute('aria-expanded', 'false');
@@ -430,7 +505,7 @@ function togglePanel(name) {
     closeAllPanels();
 
     if (!isVisible) {
-        panel.classList.add('visible');
+        setPanelVisibility(name, true);
         btn.classList.add('active');
         btn.setAttribute('aria-expanded', 'true');
         document.body.classList.add('panel-open');
@@ -450,10 +525,11 @@ document.getElementById('btn-ranger').addEventListener('click', () => togglePane
 
 /* --- Close panels on tap outside / tap overlay --- */
 document.addEventListener('click', (e) => {
-    // Keep panels open while using settings, the toolbar, or bottom-right controls.
+    // Keep panels open while using settings, the toolbar, dialogs, or bottom-right controls.
     if (e.target.closest('.panel') || e.target.closest('.toolbar-btn') ||
         e.target.closest('.toolbar') || e.target.closest('.bottom-right-controls') ||
-        e.target.closest('.settings-area') || e.target.closest('.info-overlay')) return;
+        e.target.closest('.settings-area') || e.target.closest('.info-overlay') ||
+        e.target.closest('dialog')) return;
     closeAllPanels();
 });
 
@@ -1275,9 +1351,11 @@ const PAUSE_SVG = '<rect x="5" y="3" width="5" height="18" rx="1" /><rect x="14"
 
 // --- Build track list UI ---
 OST_TRACKS.forEach((track, idx) => {
-    const item = document.createElement('div');
+    const item = document.createElement('button');
+    item.type = 'button';
     item.className = 'ost-tracklist-item';
-    item.dataset.index = idx;
+    item.dataset.index = String(idx);
+    item.setAttribute('aria-label', `Play ${track.title}`);
     item.innerHTML = `<span class="ost-tl-num">${String(idx + 1).padStart(2, '0')}</span><span class="ost-tl-title">${track.title}</span>`;
     item.addEventListener('click', () => { loadTrack(idx); playTrack(); });
     ostTracklist.appendChild(item);
@@ -1302,7 +1380,10 @@ function formatTime(sec) {
 
 function highlightTracklistItem() {
     ostTracklist.querySelectorAll('.ost-tracklist-item').forEach((el, i) => {
-        el.classList.toggle('active', i === ostCurrentIndex);
+        const active = i === ostCurrentIndex;
+        el.classList.toggle('active', active);
+        if (active) el.setAttribute('aria-current', 'true');
+        else el.removeAttribute('aria-current');
     });
 }
 
@@ -1556,6 +1637,7 @@ function applyVolume(value, persist = false) {
     ostAudio.volume = normalized;
     lofiAudio.volume = normalized;
     volumeSlider.setAttribute('aria-valuenow', String(volume));
+    volumeSlider.setAttribute('aria-valuetext', `${volume}%`);
     if (persist) saveSettings({ volume });
 }
 
@@ -1617,9 +1699,11 @@ function updateTrackNameDisplay(text) {
 
 // --- Build Lofi track list UI ---
 LOFI_STATIONS.forEach((station, idx) => {
-    const item = document.createElement('div');
+    const item = document.createElement('button');
+    item.type = 'button';
     item.className = 'ost-tracklist-item'; // Reuse class for styling
-    item.dataset.index = idx;
+    item.dataset.index = String(idx);
+    item.setAttribute('aria-label', `Play ${station.title}`);
     item.innerHTML = `<span class="ost-tl-num">${String(idx + 1).padStart(2, '0')}</span><span class="ost-tl-title">${station.title}</span>`;
     item.addEventListener('click', () => {
         if (musicMode !== 'lofi') return;
@@ -1631,7 +1715,10 @@ LOFI_STATIONS.forEach((station, idx) => {
 
 function highlightLofiItem() {
     lofiTracklist.querySelectorAll('.ost-tracklist-item').forEach((el, i) => {
-        el.classList.toggle('active', i === lofiCurrentIndex);
+        const active = i === lofiCurrentIndex;
+        el.classList.toggle('active', active);
+        if (active) el.setAttribute('aria-current', 'true');
+        else el.removeAttribute('aria-current');
     });
 }
 // Init highlight
@@ -1819,6 +1906,10 @@ const ctx = canvas.getContext('2d');
 let particles = [];
 const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 let reduceMotion = reduceMotionQuery.matches;
+const PARTICLE_COUNTS = { off: 0, subtle: 14, normal: 35 };
+let particleMode = FWSettings.PARTICLES_MODES.includes(fwSettings.particles)
+    ? fwSettings.particles
+    : 'normal';
 
 function refreshParticleColor() {
     const color = getComputedStyle(document.documentElement)
@@ -1834,7 +1925,7 @@ function resizeCanvas() {
 resizeCanvas();
 window.addEventListener('resize', () => {
     resizeCanvas();
-    if (reduceMotion) drawParticles(false);
+    if (reduceMotion && particleMode !== 'off') drawParticles(false);
 });
 
 class Firefly {
@@ -1882,20 +1973,31 @@ class Firefly {
     }
 }
 
-for (let i = 0; i < 35; i++) {
-    particles.push(new Firefly());
-}
-
 function drawParticles(update = true) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (particleMode === 'off') return;
     particles.forEach(p => {
         if (update) p.update();
         p.draw();
     });
 }
 
+function applyParticleMode(mode, options = {}) {
+    const { redraw = true } = options;
+    particleMode = FWSettings.PARTICLES_MODES.includes(mode) ? mode : 'normal';
+    const target = PARTICLE_COUNTS[particleMode];
+
+    while (particles.length < target) particles.push(new Firefly());
+    if (particles.length > target) particles.length = target;
+    particles.forEach(p => {
+        if (p.opacity <= 0) p.opacity = p.targetOpacity;
+    });
+
+    if (redraw) drawParticles(false);
+}
+
 function animateParticles() {
-    if (!reduceMotion && !document.hidden) {
+    if (particleMode !== 'off' && !reduceMotion && !document.hidden) {
         drawParticles(true);
     }
     requestAnimationFrame(animateParticles);
@@ -1903,8 +2005,10 @@ function animateParticles() {
 
 refreshParticleColor();
 window.__fwRedrawParticles = () => {
-    if (reduceMotion) drawParticles(false);
+    if (reduceMotion && particleMode !== 'off') drawParticles(false);
 };
+
+applyParticleMode(particleMode, { redraw: false });
 
 if (reduceMotion) {
     // Respect reduced motion: draw a calm, static field of fireflies.
@@ -1917,12 +2021,486 @@ if (reduceMotion) {
 if (typeof reduceMotionQuery.addEventListener === 'function') {
     reduceMotionQuery.addEventListener('change', (event) => {
         reduceMotion = event.matches;
-        if (reduceMotion) {
+        if (reduceMotion && particleMode !== 'off') {
             particles.forEach(p => { p.opacity = p.targetOpacity; });
             drawParticles(false);
         }
     });
 }
+
+/* =============================================================
+   BACKGROUND CONTROLLER
+   Two opaque layers crossfade, so only the current and next image
+   are ever fetched. The 96-frame lake uses the same mechanism.
+   ============================================================= */
+const bgLayers = Array.from(document.querySelectorAll('.bg-layer'));
+let activeBgLayer = 0;
+let currentBgUrl = null;
+let bgSwapToken = 0;
+let sceneFrameIndex = null;
+let autoThemeBucket = null;
+
+function phaseForBackground() {
+    // `sceneMode` pins the lake. Auto mode always follows the real clock.
+    const sceneMode = fwSettings.backgroundMode === 'scene' ? fwSettings.sceneMode : 'auto';
+    return FWScene.phaseAt(new Date(), sceneMode);
+}
+
+function initBackground(url) {
+    if (!bgLayers.length || !url) return;
+    bgSwapToken++;
+    bgLayers.forEach((layer, index) => {
+        layer.style.transition = 'none';
+        layer.style.backgroundImage = index === 0 ? `url("${url}")` : 'none';
+        layer.style.opacity = index === 0 ? '1' : '0';
+        layer.style.zIndex = index === 0 ? '2' : '1';
+    });
+    activeBgLayer = 0;
+    currentBgUrl = url;
+    root.style.setProperty('--bg-image', `url("${url}")`);
+}
+
+function setBackground(url, options = {}) {
+    if (!bgLayers.length || !url) return;
+
+    const { snap = false, duration = 800 } = options;
+    if (url === currentBgUrl) return;
+
+    const token = ++bgSwapToken;
+
+    const swap = (imageUrl) => {
+        if (token !== bgSwapToken) return;
+
+        const nextIndex = 1 - activeBgLayer;
+        const nextLayer = bgLayers[nextIndex];
+        const oldLayer = bgLayers[activeBgLayer];
+        const fade = snap || reduceMotion ? 0 : Math.max(250, duration);
+
+        nextLayer.style.transition = 'none';
+        nextLayer.style.backgroundImage = `url("${imageUrl}")`;
+        nextLayer.style.zIndex = '3';
+        nextLayer.style.opacity = '0';
+        oldLayer.style.zIndex = '2';
+        oldLayer.style.opacity = '1';
+
+        // Force a style flush so the fade always starts from opacity 0.
+        void nextLayer.offsetWidth;
+
+        if (fade) {
+            nextLayer.style.transition = `opacity ${fade}ms ease-in-out`;
+            oldLayer.style.transition = `opacity ${fade}ms ease-in-out`;
+        } else {
+            nextLayer.style.transition = 'none';
+            oldLayer.style.transition = 'none';
+        }
+
+        nextLayer.style.opacity = '1';
+        oldLayer.style.opacity = '0';
+
+        activeBgLayer = nextIndex;
+        currentBgUrl = imageUrl;
+        root.style.setProperty('--bg-image', `url("${imageUrl}")`);
+
+        window.setTimeout(() => {
+            if (token !== bgSwapToken) return;
+            nextLayer.style.zIndex = '2';
+            oldLayer.style.zIndex = '1';
+            nextLayer.style.transition = '';
+            oldLayer.style.transition = '';
+        }, fade + 80);
+    };
+
+    if (snap || reduceMotion) {
+        swap(url);
+        return;
+    }
+
+    // Wait for the image before fading, otherwise the layer flashes empty.
+    const preload = new Image();
+    preload.onload = () => swap(url);
+    preload.onerror = () => swap(url);
+    preload.src = url;
+}
+
+function refreshBackground(options = {}) {
+    if (!bgLayers.length) return;
+    const { snap = false, initial = false } = options;
+    const phase = phaseForBackground();
+    const mode = fwSettings.backgroundMode;
+
+    const theme = mode === 'auto' ? FWSettings.themeForBucket(phase.bucket) : fwSettings.theme;
+    if (currentDomTheme !== theme) applyDomTheme(theme);
+
+    const url = mode === 'scene'
+        ? FWScene.frameSrc(phase.index)
+        : FWSettings.themeWallpaper(theme);
+
+    sceneFrameIndex = phase.index;
+    autoThemeBucket = phase.bucket;
+
+    if (initial) initBackground(url);
+    else setBackground(url, { snap });
+}
+
+function tickBackground() {
+    if (!bgLayers.length || document.hidden) return;
+    const mode = fwSettings.backgroundMode;
+    if (mode === 'wallpaper') return;
+
+    const phase = phaseForBackground();
+
+    if (mode === 'scene') {
+        if (phase.index === sceneFrameIndex) return;
+        const jump = sceneFrameIndex === null
+            ? 0
+            : FWScene.frameDistance(sceneFrameIndex, phase.index);
+        // A large jump means the tab slept or the clock changed: snap instead
+        // of spending nine seconds fading through the wrong part of the day.
+        const snap = jump === 0 || jump > 2;
+        sceneFrameIndex = phase.index;
+        setBackground(FWScene.frameSrc(phase.index), {
+            snap,
+            duration: snap ? 0 : 9000
+        });
+        return;
+    }
+
+    // Auto theme: four wallpaper moods, changed at the bucket boundaries.
+    if (phase.bucket === autoThemeBucket) return;
+    autoThemeBucket = phase.bucket;
+    const theme = FWSettings.themeForBucket(phase.bucket);
+    applyDomTheme(theme);
+    setBackground(FWSettings.themeWallpaper(theme), { duration: 1200 });
+}
+
+/* =============================================================
+   SETTINGS DIALOG
+   ============================================================= */
+const settingsDialog = document.getElementById('settings-dialog');
+const settingsCloseBtn = document.getElementById('settings-close');
+const themeGrid = document.getElementById('theme-grid');
+const settingsThemeBlock = document.getElementById('settings-theme-block');
+const settingsSceneBlock = document.getElementById('settings-scene-block');
+const settingsScrim = document.getElementById('settings-scrim');
+const settingsScrimValue = document.getElementById('settings-scrim-value');
+const settingsFormat = document.getElementById('settings-format');
+const settingsSeconds = document.getElementById('settings-seconds');
+const settingsDate = document.getElementById('settings-date');
+const settingsMusicMode = document.getElementById('settings-music-mode');
+const settingsChime = document.getElementById('settings-chime');
+const settingsResetClockXY = document.getElementById('settings-reset-clockxy');
+const settingsStorage = document.getElementById('settings-storage');
+const settingsImportFile = document.getElementById('settings-import-file');
+let lastFocusedBeforeSettings = null;
+
+function buildThemeGrid() {
+    if (!themeGrid) return;
+    themeGrid.textContent = '';
+
+    FWSettings.THEMES.forEach((theme) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'theme-card';
+        button.dataset.themeId = theme.id;
+        button.setAttribute('aria-pressed', 'false');
+        button.setAttribute('aria-label', `Use the ${theme.name} theme`);
+
+        const image = document.createElement('img');
+        image.src = theme.thumb;
+        image.alt = '';
+        image.width = 320;
+        image.height = 180;
+        image.loading = 'lazy';
+        image.decoding = 'async';
+
+        const label = document.createElement('span');
+        label.textContent = theme.name;
+
+        button.append(image, label);
+        button.addEventListener('click', () => chooseTheme(theme.id));
+        themeGrid.appendChild(button);
+    });
+}
+
+function setBackgroundMode(mode) {
+    if (!FWSettings.BACKGROUND_MODES.includes(mode)) return;
+    const previous = fwSettings.backgroundMode;
+    const patch = { backgroundMode: mode };
+
+    // Leaving auto freezes the mood that was on screen as the new theme.
+    if (previous === 'auto' && mode !== 'auto') {
+        const phase = FWScene.phaseAt(new Date(), 'auto');
+        patch.theme = FWSettings.themeForBucket(phase.bucket);
+    }
+
+    saveSettings(patch);
+    refreshBackground({ snap: false });
+    syncSettingsUI();
+}
+
+function setSceneMode(mode) {
+    if (!FWScene.SCENE_MODES.some((entry) => entry.id === mode)) return;
+    saveSettings({ sceneMode: mode });
+    if (fwSettings.backgroundMode === 'scene') {
+        refreshBackground({ snap: true });
+    }
+    syncSettingsUI();
+}
+
+function syncSettingsUI() {
+    if (!settingsDialog) return;
+
+    document.querySelectorAll('#settings-bg-modes [data-bg-mode]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.bgMode === fwSettings.backgroundMode));
+    });
+
+    document.querySelectorAll('#settings-particles [data-particles]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.particles === fwSettings.particles));
+    });
+
+    document.querySelectorAll('#scene-mode-row [data-scene-mode]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.sceneMode === fwSettings.sceneMode));
+    });
+
+    document.querySelectorAll('#settings-clock-pos [data-pos]').forEach((button) => {
+        const pressed = !fwSettings.clockXY && button.dataset.pos === fwSettings.clockPos;
+        button.setAttribute('aria-pressed', String(pressed));
+    });
+
+    if (themeGrid) {
+        themeGrid.querySelectorAll('[data-theme-id]').forEach((button) => {
+            const pressed = fwSettings.backgroundMode === 'wallpaper' &&
+                button.dataset.themeId === fwSettings.theme;
+            button.setAttribute('aria-pressed', String(pressed));
+        });
+    }
+
+    if (settingsThemeBlock) settingsThemeBlock.hidden = fwSettings.backgroundMode !== 'wallpaper';
+    if (settingsSceneBlock) settingsSceneBlock.hidden = fwSettings.backgroundMode !== 'scene';
+
+    if (settingsScrim) settingsScrim.value = String(fwSettings.scrim);
+    if (settingsScrimValue) settingsScrimValue.textContent = `${fwSettings.scrim}%`;
+    if (settingsFormat) settingsFormat.value = fwSettings.use24h ? '24' : '12';
+    if (settingsSeconds) settingsSeconds.checked = !!fwSettings.showSeconds;
+    if (settingsDate) settingsDate.checked = !!fwSettings.showDate;
+    if (settingsMusicMode) settingsMusicMode.value = fwSettings.musicMode;
+    if (settingsChime) settingsChime.checked = fwSettings.pomoSoundOn !== false;
+    if (settingsResetClockXY) settingsResetClockXY.disabled = !fwSettings.clockXY;
+
+    updateStorageStatus();
+}
+
+function openSettings() {
+    if (!settingsDialog) return;
+    lastFocusedBeforeSettings = document.activeElement;
+    closeAllPanels();
+    if (typeof closeInfo === 'function') closeInfo();
+    syncSettingsUI();
+    if (!settingsDialog.open) settingsDialog.showModal();
+    document.body.classList.add('settings-open');
+    window.setTimeout(() => {
+        if (settingsCloseBtn) settingsCloseBtn.focus();
+    }, 0);
+}
+
+function closeSettings() {
+    if (settingsDialog && settingsDialog.open) settingsDialog.close();
+}
+
+buildThemeGrid();
+
+if (settingsDialog) {
+    settingsDialog.addEventListener('close', () => {
+        document.body.classList.remove('settings-open');
+        const fallback = document.getElementById('btn-settings');
+        const target = lastFocusedBeforeSettings &&
+            lastFocusedBeforeSettings !== document.body &&
+            typeof lastFocusedBeforeSettings.focus === 'function'
+            ? lastFocusedBeforeSettings
+            : fallback;
+        if (target) target.focus();
+    });
+
+    settingsDialog.addEventListener('click', (event) => {
+        if (event.target === settingsDialog) closeSettings();
+    });
+}
+
+if (settingsCloseBtn) settingsCloseBtn.addEventListener('click', closeSettings);
+const settingsOpenBtn = document.getElementById('btn-settings');
+if (settingsOpenBtn) settingsOpenBtn.addEventListener('click', openSettings);
+
+document.querySelectorAll('#settings-bg-modes [data-bg-mode]').forEach((button) => {
+    button.addEventListener('click', () => setBackgroundMode(button.dataset.bgMode));
+});
+
+document.querySelectorAll('#scene-mode-row [data-scene-mode]').forEach((button) => {
+    button.addEventListener('click', () => setSceneMode(button.dataset.sceneMode));
+});
+
+document.querySelectorAll('#settings-particles [data-particles]').forEach((button) => {
+    button.addEventListener('click', () => {
+        saveSettings({ particles: button.dataset.particles });
+        applyParticleMode(fwSettings.particles);
+        syncSettingsUI();
+    });
+});
+
+document.querySelectorAll('#settings-clock-pos [data-pos]').forEach((button) => {
+    button.addEventListener('click', () => setClockPosition(button.dataset.pos));
+});
+
+if (settingsScrim) {
+    settingsScrim.addEventListener('input', () => {
+        const value = Math.min(70, Math.max(0, parseInt(settingsScrim.value, 10) || 0));
+        saveSettings({ scrim: value });
+        if (settingsScrimValue) settingsScrimValue.textContent = `${value}%`;
+        root.style.setProperty('--scrim', String(value / 100));
+    });
+}
+
+if (settingsFormat) {
+    settingsFormat.addEventListener('change', () => {
+        setClockFormat(settingsFormat.value === '24');
+    });
+}
+
+if (settingsSeconds) {
+    settingsSeconds.addEventListener('change', () => {
+        saveSettings({ showSeconds: settingsSeconds.checked });
+        root.setAttribute('data-show-seconds', fwSettings.showSeconds ? 'true' : 'false');
+        updateClock();
+    });
+}
+
+if (settingsDate) {
+    settingsDate.addEventListener('change', () => {
+        saveSettings({ showDate: settingsDate.checked });
+        root.setAttribute('data-show-date', fwSettings.showDate ? 'true' : 'false');
+        updateClock();
+    });
+}
+
+if (settingsResetClockXY) {
+    settingsResetClockXY.addEventListener('click', () => {
+        if (typeof window.__resetClockPosition === 'function') {
+            window.__resetClockPosition();
+        }
+        if (dashboard) dashboard.setAttribute('data-clock-pos', fwSettings.clockPos);
+        syncSettingsUI();
+    });
+}
+
+if (settingsMusicMode) {
+    settingsMusicMode.addEventListener('change', () => {
+        setMusicMode(settingsMusicMode.value === 'lofi' ? 'lofi' : 'ost');
+        syncSettingsUI();
+    });
+}
+
+if (settingsChime) {
+    settingsChime.addEventListener('change', () => {
+        pomoSoundOn = settingsChime.checked;
+        saveSettings({ pomoSoundOn });
+        syncPomoSoundButton();
+    });
+}
+
+/* --- Backup, restore, reset --- */
+function exportBackup() {
+    const backup = {
+        app: 'Firewatch Dashboard',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        settings: fwSettings,
+        pomodoro: readJSON(POMO_KEY, null),
+        ranger: readJSON(RANGER_KEY, null)
+    };
+
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `firewatch-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function resetToDefaults() {
+    if (!window.confirm('Reset settings to their defaults? Your Ranger Log and timers are kept.')) return;
+    try {
+        localStorage.removeItem(SETTINGS_KEY);
+        localStorage.removeItem(LEGACY_SETTINGS_KEY);
+    } catch (error) {
+        /* Storage can be unavailable. */
+    }
+    window.location.reload();
+}
+
+function clearAllData() {
+    if (!window.confirm('Clear all Firewatch data in this browser? This cannot be undone.')) return;
+    try {
+        [SETTINGS_KEY, LEGACY_SETTINGS_KEY, POMO_KEY, RANGER_KEY].forEach((key) => localStorage.removeItem(key));
+        sessionStorage.removeItem('fw-visited');
+    } catch (error) {
+        /* Storage can be unavailable. */
+    }
+    window.location.reload();
+}
+
+function importBackupFile(file) {
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+        try {
+            const data = JSON.parse(String(reader.result));
+            if (!data || typeof data !== 'object') throw new Error('Invalid backup');
+
+            const incoming = data.settings || data.settingsV2 || data.settingsV1;
+            if (incoming && typeof incoming === 'object') {
+                writeJSON(SETTINGS_KEY, FWSettings.migrateSettings(incoming, null));
+            }
+
+            if (data.pomodoro && typeof data.pomodoro === 'object') {
+                writeJSON(POMO_KEY, data.pomodoro);
+            }
+
+            const ranger = data.ranger || data.rangerlog;
+            if (Array.isArray(ranger)) {
+                writeJSON(RANGER_KEY, { items: ranger, updatedAt: Date.now() });
+            } else if (ranger && Array.isArray(ranger.items)) {
+                writeJSON(RANGER_KEY, ranger);
+            }
+
+            window.location.reload();
+        } catch (error) {
+            if (settingsStorage) {
+                settingsStorage.textContent = 'That file could not be imported.';
+            }
+        }
+    };
+    reader.readAsText(file);
+}
+
+const settingsExportBtn = document.getElementById('settings-export');
+const settingsImportBtn = document.getElementById('settings-import');
+const settingsResetBtn = document.getElementById('settings-reset');
+const settingsClearBtn = document.getElementById('settings-clear');
+
+if (settingsExportBtn) settingsExportBtn.addEventListener('click', exportBackup);
+if (settingsImportBtn && settingsImportFile) {
+    settingsImportBtn.addEventListener('click', () => settingsImportFile.click());
+    settingsImportFile.addEventListener('change', () => {
+        const file = settingsImportFile.files && settingsImportFile.files[0];
+        importBackupFile(file);
+        settingsImportFile.value = '';
+    });
+}
+if (settingsResetBtn) settingsResetBtn.addEventListener('click', resetToDefaults);
+if (settingsClearBtn) settingsClearBtn.addEventListener('click', clearAllData);
 
 /* =============================================================
    ABOUT / ATTRIBUTION MODAL
@@ -1941,6 +2519,7 @@ function openInfo() {
     if (!infoOverlay) return;
     lastFocusedBeforeInfo = document.activeElement;
     closeAllPanels();
+    if (settingsDialog && settingsDialog.open) settingsDialog.close();
     infoOverlay.classList.add('open');
     infoOverlay.setAttribute('aria-hidden', 'false');
     document.body.classList.add('info-open');
@@ -1998,6 +2577,9 @@ function isTypingTarget(target) {
 }
 
 document.addEventListener('keydown', (e) => {
+    // The native modal owns Escape and traps Tab; do not close panels behind it.
+    if (settingsDialog && settingsDialog.open) return;
+
     // Escape closes the topmost surface.
     if (e.key === 'Escape') {
         if (infoOverlay && infoOverlay.classList.contains('open')) {
@@ -2005,7 +2587,16 @@ document.addEventListener('keydown', (e) => {
             closeInfo();
             return;
         }
+
+        const visiblePanel = document.querySelector('.panel.visible');
+        const panelName = visiblePanel
+            ? Object.keys(panels).find((name) => panels[name] === visiblePanel)
+            : null;
         closeAllPanels();
+        if (panelName) {
+            const trigger = document.getElementById('btn-' + panelName);
+            if (trigger) trigger.focus();
+        }
         return;
     }
 
@@ -2016,8 +2607,9 @@ document.addEventListener('keydown', (e) => {
 
     const key = e.key.toLowerCase();
 
-    if (key === 't') document.getElementById('btn-theme').click();
-    else if (key === 'm') document.getElementById('btn-clock-pos').click();
+    if (key === 'g') openSettings();
+    else if (key === 't') cycleTheme();
+    else if (key === 'm') cycleClockPosition();
     else if (key === 'p') togglePanel('pomodoro');
     else if (key === 's') togglePanel('stopwatch');
     else if (key === 'o') togglePanel('music');
@@ -2071,10 +2663,17 @@ document.addEventListener('MSFullscreenChange', updateFullscreenIcon);
 /* =============================================================
    BOOT — apply saved state after every module is ready
    ============================================================= */
+root.setAttribute('data-show-seconds', fwSettings.showSeconds ? 'true' : 'false');
+root.setAttribute('data-show-date', fwSettings.showDate ? 'true' : 'false');
+root.style.setProperty('--scrim', String((Number(fwSettings.scrim) || 0) / 100));
+
 setClockFormat(use24h, { persist: false, animate: false });
 updateThemeColor();
+updateClock();
+refreshBackground({ initial: true });
+syncSettingsUI();
 
-if (typeof window.__restoreClockPosition === 'function') {
+if (typeof window.__restoreClockPosition === 'function' && fwSettings.clockXY) {
     window.__restoreClockPosition();
 }
 
@@ -2083,3 +2682,19 @@ applyVolume(fwSettings.volume);
 loadTrack(ostCurrentIndex);
 loadLofiStation(lofiCurrentIndex);
 setMusicMode(fwSettings.musicMode === 'lofi' ? 'lofi' : 'ost', false);
+updateStorageStatus();
+
+window.setInterval(tickBackground, 15000);
+
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    updateClock();
+    tickBackground();
+});
+
+const panelParam = new URLSearchParams(window.location.search).get('panel');
+if (panelParam === 'settings') {
+    openSettings();
+} else if (panelParam && panels[panelParam]) {
+    togglePanel(panelParam);
+}

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="wallpapers/sunset-bg.jpg" alt="Firewatch Dashboard at sunset" />
+  <img src="wallpapers/opt/sunset-bg.webp" alt="Firewatch Dashboard at sunset" />
 </p>
 
 <h1 align="center">Firewatch Dashboard</h1>
@@ -35,23 +35,30 @@ This is an unofficial tribute. It is not affiliated with Campo Santo or Valve, a
 
 | Area | What it does |
 | --- | --- |
-| **Clock** | Live time, full date, 12/24-hour format, a matching browser-tab title, three preset positions, and free dragging with double-click reset. |
+| **Clock** | Live time, optional seconds, full date, 12/24-hour format, a matching browser-tab title, three preset positions, and free dragging with double-click reset. |
 | **Pomodoro** | Timestamp-based focus and break sessions that stay accurate in background tabs. Custom lengths, four-session cycle, long breaks, and an optional chime. |
 | **Stopwatch** | Millisecond precision with lap history. |
 | **Home status** | Running Pomodoro and stopwatch times stay visible above the toolbar. |
 | **Ranger Log** | A persistent checklist for the day. Add, complete, delete, and clear finished tasks. Nothing resets automatically. |
 | **Music** | The Firewatch OST with track list, shuffle, repeat, seek, and volume. A separate Lofi Radio mode streams third-party stations over HTTPS. |
+| **Backgrounds** | Choose a still wallpaper, the live 96-frame lake, or an auto theme that follows dawn, day, dusk, and night. |
+| **Settings** | One native dialog for background, theme, dimmer, fireflies, clock format, position, music mode, and data export or import. |
 | **Themes** | Fifteen Firewatch-inspired backgrounds, from sunset to pencil sketch. |
-| **Persistence** | Theme, clock position, format, volume, timer state, music mode, and the Ranger Log survive a reload. |
-| **Accessibility** | Keyboard shortcuts, visible focus rings, dialog focus trapping, reduced-motion support, and real buttons for the clock format toggle. |
+| **Persistence** | Theme, background mode, scene time, clock position, format, volume, timer state, music mode, and the Ranger Log survive a reload. |
+| **Accessibility** | Keyboard shortcuts, visible focus rings, native dialog focus management, inert hidden panels, labelled controls, and reduced-motion support. |
 
 ## Themes
 
 <p align="center">
-  <img src="wallpapers/sunset-bg.jpg" alt="Sunset theme" width="32%" />
-  <img src="wallpapers/night-bg.jpg" alt="Night theme" width="32%" />
-  <img src="wallpapers/Firewatch-forest-green.jpg" alt="Forest green theme" width="32%" />
+  <img src="wallpapers/opt/sunset-bg.webp" alt="Sunset theme" width="32%" />
+  <img src="wallpapers/opt/night-bg.webp" alt="Night theme" width="32%" />
+  <img src="wallpapers/opt/Firewatch-forest-green.webp" alt="Forest green theme" width="32%" />
 </p>
+
+The **Live scene** mode uses 96 lake frames (`scene/lake/HHMM.webp`), one for each
+quarter hour. It follows the clock, crossfades between frames, and snaps to the
+correct frame after a tab wakes up or the clock jumps. **Auto theme** uses the
+same time buckets to pick a wallpaper for dawn, day, dusk, and night.
 
 ## Getting started
 
@@ -70,13 +77,32 @@ python -m http.server 8000
 
 Then visit `http://localhost:8000`.
 
-Any static host works. The live site is deployed on Vercel.
+Any static host works. The live site is deployed on Vercel. Opening
+`index.html` directly from disk still works because every runtime file is a
+classic script, not an ES module.
+
+## Tests
+
+The time-of-day and settings logic has no DOM dependencies and runs on Node's
+built-in test runner. There is still no install step and no test framework.
+
+```bash
+node --test
+```
+
+## Performance
+
+The first load fetches one optimized background, not all fifteen. Wallpapers
+are stored as 2560×1440 WebP files in `wallpapers/opt/`, theme thumbnails live in
+`wallpapers/thumbs/`, and the scene frames load one at a time. The original
+wallpapers remain in `wallpapers/` for anyone who wants the full-size files.
 
 ## Keyboard shortcuts
 
 | Key | Action |
 | --- | --- |
-| `T` | Cycle the theme |
+| `G` | Open Settings |
+| `T` | Cycle the theme (switches to wallpaper mode) |
 | `M` | Cycle the clock position |
 | `P` | Open or close the Pomodoro |
 | `S` | Open or close the stopwatch |
@@ -85,9 +111,10 @@ Any static host works. The live site is deployed on Vercel.
 | `I` | Open the About dialog |
 | `F` | Toggle fullscreen |
 | `Space` | Play or pause the current audio |
-| `Escape` | Close a panel or the About dialog |
+| `Escape` | Close a panel, Settings, or the About dialog |
 
-Shortcuts are ignored while typing in a field and while a modifier key is held.
+Shortcuts are ignored while typing in a field, while a modal dialog is open, and
+while a modifier key is held.
 
 ## Privacy and local data
 
@@ -95,24 +122,37 @@ There are no accounts and no server-side storage. Progress is saved in your brow
 
 | Key | Contents |
 | --- | --- |
-| `fw.settings.v1` | Theme, clock position and coordinates, format, volume, Pomodoro settings, and music mode |
+| `fw.settings.v2` | Theme, background mode, scene time, scrim, particles, clock, volume, Pomodoro settings, and music mode |
 | `fw.pomodoro.v1` | Timer phase, session count, and the timestamp of the active session |
 | `fw.rangerlog.v1` | Ranger Log tasks |
 
-Clearing site data resets the dashboard. The welcome screen uses `sessionStorage` only to avoid showing itself twice in one session. The hosted deployment also uses Vercel's aggregate page-view analytics; it does not create accounts or store your checklist, timer, or audio settings.
+The dashboard reads the old `fw.settings.v1` key once and writes the migrated
+values to `fw.settings.v2`. Settings → Data can export a JSON backup, import one,
+reset settings, or clear everything. Clearing site data resets the dashboard. The
+welcome screen uses `sessionStorage` only to avoid showing itself twice in one
+session. The hosted deployment also uses Vercel's aggregate page-view analytics;
+it does not create accounts or store your checklist, timer, or audio settings.
 
 ## Project structure
 
 ```text
 .
-├── index.html        Markup, metadata, About dialog
-├── style.css         Themes, layout, panels, responsive styles
-├── script.js         Clock, timers, Ranger Log, audio, shortcuts
-├── manifest.json     PWA metadata
-├── vercel.json       Cache and security headers
-├── icon/             App icons, including a maskable variant
-├── wallpapers/       Theme backgrounds
-└── ost/              Firewatch soundtrack files
+├── index.html          Markup, metadata, boot script, Settings and About dialogs
+├── style.css           Themes, layout, panels, background stack, responsive styles
+├── script.js           Clock, background, timers, Ranger Log, audio, Settings
+├── js/
+│   ├── settings-logic.js   Settings schema, migration, theme metadata
+│   └── scene-phase.js      96-frame scene selection, shared with the tests
+├── tests/              Node test runner coverage for settings and scene logic
+├── manifest.json       PWA metadata, screenshots, and shortcuts
+├── vercel.json         Cache and security headers
+├── icon/               App icons, including a maskable variant
+├── scene/lake/         96 optimized lake frames (HHMM.webp)
+├── wallpapers/
+│   ├── opt/            Optimized 2560×1440 WebP wallpapers
+│   ├── thumbs/         Settings theme thumbnails
+│   └── *.jpg|png       Original wallpaper files
+└── ost/                Firewatch soundtrack files
 ```
 
 ## Browser support
