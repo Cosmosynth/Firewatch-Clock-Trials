@@ -21,76 +21,10 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="format-detection" content="telephone=no" />
 
-    <!-- ====== SHARED LOGIC (classic scripts: the page still opens from disk) ====== -->
-    <script src="js/settings-logic.js"></script>
-    <script src="js/scene-phase.js"></script>
-
-    <!-- ====== APPLY SAVED VISUAL PREFERENCES BEFORE FIRST PAINT ====== -->
-    <script>
-        (function () {
-            try {
-                var rawV2 = null;
-                var rawV1 = null;
-                try { rawV2 = JSON.parse(localStorage.getItem('fw.settings.v2') || 'null'); } catch (error) { /* ignore */ }
-                try { rawV1 = JSON.parse(localStorage.getItem('fw.settings.v1') || 'null'); } catch (error) { /* ignore */ }
-
-                var settings = window.FWSettings
-                    ? window.FWSettings.migrateSettings(rawV2, rawV1)
-                    : Object.assign({
-                        theme: 'sunset',
-                        backgroundMode: 'wallpaper',
-                        sceneMode: 'auto',
-                        scrim: 0,
-                        showSeconds: false,
-                        showDate: true,
-                        use24h: false
-                    }, rawV2 || rawV1 || {});
-
-                var root = document.documentElement;
-                var theme = settings.theme;
-                var backgroundUrl = null;
-
-                if (window.FWSettings) {
-                    root.setAttribute('data-theme', theme);
-                    backgroundUrl = window.FWSettings.themeWallpaper(theme);
-                }
-
-                if (window.FWSettings && window.FWScene) {
-                    var phase = window.FWScene.phaseAt(
-                        new Date(),
-                        settings.backgroundMode === 'scene' ? settings.sceneMode : 'auto'
-                    );
-                    if (settings.backgroundMode === 'auto') {
-                        theme = window.FWSettings.themeForBucket(phase.bucket);
-                        root.setAttribute('data-theme', theme);
-                    }
-                    backgroundUrl = settings.backgroundMode === 'scene'
-                        ? window.FWScene.frameSrc(phase.index)
-                        : window.FWSettings.themeWallpaper(theme);
-                }
-
-                root.setAttribute('data-clock-format', settings.use24h ? '24' : '12');
-                root.setAttribute('data-show-seconds', settings.showSeconds ? 'true' : 'false');
-                root.setAttribute('data-show-date', settings.showDate ? 'true' : 'false');
-                root.style.setProperty('--scrim', String((Number(settings.scrim) || 0) / 100));
-
-                if (backgroundUrl) {
-                    root.style.setProperty('--bg-image', 'url("' + backgroundUrl + '")');
-                    var preload = document.createElement('link');
-                    preload.rel = 'preload';
-                    preload.as = 'image';
-                    preload.href = backgroundUrl;
-                    document.head.appendChild(preload);
-                }
-
-                if (sessionStorage.getItem('fw-visited') === '1') {
-                    root.classList.add('fw-visited');
-                }
-            } catch (error) {
-                /* Storage can be unavailable in private browsing. */
-            }
-        })();
-    </script>
+    <!-- Classic scripts keep the page usable when opened directly from disk. -->
+    <script src="js/settings.js"></script>
+    <script src="js/scene.js"></script>
+    <script src="js/boot.js"></script>
 
     <!-- ====== CANONICAL URL (update to your real domain) ====== -->
     <link rel="canonical" href="https://firewatch-outpost.vercel.app/" />
@@ -221,10 +155,10 @@
     <!-- ====== PRELOAD CRITICAL ASSETS ====== -->
     <!-- The wallpaper preload is injected by the boot script above, so it
          always matches the saved theme or the current scene frame. -->
-    <link rel="preload" href="style.css" as="style" />
-    <link rel="preload" href="script.js" as="script" />
+    <link rel="preload" href="css/style.css" as="style" />
+    <link rel="preload" href="js/app.js" as="script" />
 
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="css/style.css" />
 </head>
 
 <body itemscope itemtype="https://schema.org/WebApplication">
@@ -867,7 +801,7 @@
 
 
 
-    <script src="script.js"></script>
+    <script src="js/app.js"></script>
 
     <!-- Vercel Web Analytics -->
     <script defer src="/_vercel/insights/script.js"></script>

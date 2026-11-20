@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const settings = require('../js/settings-logic.js');
+const settings = require('../js/settings.js');
 
 test('an empty save migrates to complete defaults', () => {
     const result = settings.migrateSettings(null, null);
@@ -106,7 +106,7 @@ test('unknown keys are dropped', () => {
 });
 
 test('theme helpers resolve wallpaper, thumb, and name', () => {
-    assert.equal(settings.themeWallpaper('night'), 'wallpapers/opt/night-bg.webp');
+    assert.equal(settings.themeWallpaper('night'), 'wallpapers/optimized/night-bg.webp');
     assert.equal(settings.themeThumb('night'), 'wallpapers/thumbs/night-bg.webp');
     assert.equal(settings.themeName('night'), 'Night');
     assert.equal(settings.themeWallpaper('missing'), settings.themeWallpaper('sunset'));

@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const scene = require('../js/scene-phase.js');
+const scene = require('../js/scene.js');
 
 function localDate(hours, minutes) {
     return new Date(2026, 0, 1, hours, minutes, 0, 0);

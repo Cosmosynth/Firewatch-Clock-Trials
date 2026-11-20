@@ -263,7 +263,7 @@ body {
 
 /* The first layer paints the saved background before the script runs. */
 .bg-layer:first-child {
-    background-image: var(--bg-image, url('wallpapers/opt/sunset-bg.webp'));
+    background-image: var(--bg-image, url('../wallpapers/optimized/sunset-bg.webp'));
     opacity: 1;
 }
 

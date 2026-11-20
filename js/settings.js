@@ -11,21 +11,21 @@
     root.FWSettings = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
     const THEMES = [
-        { id: 'sunset', name: 'Sunset', wallpaper: 'wallpapers/opt/sunset-bg.webp', thumb: 'wallpapers/thumbs/sunset-bg.webp' },
-        { id: 'night', name: 'Night', wallpaper: 'wallpapers/opt/night-bg.webp', thumb: 'wallpapers/thumbs/night-bg.webp' },
-        { id: 'evening', name: 'Evening', wallpaper: 'wallpapers/opt/evening-bg.webp', thumb: 'wallpapers/thumbs/evening-bg.webp' },
-        { id: 'abstract-mountains', name: 'Abstract Mountains', wallpaper: 'wallpapers/opt/Abstract-mountains-wallpapers.webp', thumb: 'wallpapers/thumbs/Abstract-mountains-wallpapers.webp' },
-        { id: 'black-sunset', name: 'Black Sunset', wallpaper: 'wallpapers/opt/Firewatch-black-sunset.webp', thumb: 'wallpapers/thumbs/Firewatch-black-sunset.webp' },
-        { id: 'campo-santo', name: 'Campo Santo', wallpaper: 'wallpapers/opt/Firewatch-campo-santo.webp', thumb: 'wallpapers/thumbs/Firewatch-campo-santo.webp' },
-        { id: 'forest-green', name: 'Forest Green', wallpaper: 'wallpapers/opt/Firewatch-forest-green.webp', thumb: 'wallpapers/thumbs/Firewatch-forest-green.webp' },
-        { id: 'forest-night', name: 'Forest Night', wallpaper: 'wallpapers/opt/Firewatch-forest-night.webp', thumb: 'wallpapers/thumbs/Firewatch-forest-night.webp' },
-        { id: 'pencil', name: 'Pencil', wallpaper: 'wallpapers/opt/Firewatch-pencil.webp', thumb: 'wallpapers/thumbs/Firewatch-pencil.webp' },
-        { id: 'cabin-view', name: 'Cabin View', wallpaper: 'wallpapers/opt/Firewatch-wallpapers-cabin-view.webp', thumb: 'wallpapers/thumbs/Firewatch-wallpapers-cabin-view.webp' },
-        { id: 'lakeside-sunrise', name: 'Lakeside Sunrise', wallpaper: 'wallpapers/opt/Lakeside-sunrise.webp', thumb: 'wallpapers/thumbs/Lakeside-sunrise.webp' },
-        { id: 'lakeside-sunset', name: 'Lakeside Sunset', wallpaper: 'wallpapers/opt/Lakeside-sunset.webp', thumb: 'wallpapers/thumbs/Lakeside-sunset.webp' },
-        { id: 'minimal-sunrise', name: 'Minimal Sunrise', wallpaper: 'wallpapers/opt/Minimal-sunrise-lake.webp', thumb: 'wallpapers/thumbs/Minimal-sunrise-lake.webp' },
-        { id: 'valley', name: 'Valley', wallpaper: 'wallpapers/opt/Valley.webp', thumb: 'wallpapers/thumbs/Valley.webp' },
-        { id: 'boat-sea-red', name: 'Boat at Sea', wallpaper: 'wallpapers/opt/boat-sea-red.webp', thumb: 'wallpapers/thumbs/boat-sea-red.webp' }
+        { id: 'sunset', name: 'Sunset', wallpaper: 'wallpapers/optimized/sunset-bg.webp', thumb: 'wallpapers/thumbs/sunset-bg.webp' },
+        { id: 'night', name: 'Night', wallpaper: 'wallpapers/optimized/night-bg.webp', thumb: 'wallpapers/thumbs/night-bg.webp' },
+        { id: 'evening', name: 'Evening', wallpaper: 'wallpapers/optimized/evening-bg.webp', thumb: 'wallpapers/thumbs/evening-bg.webp' },
+        { id: 'abstract-mountains', name: 'Abstract Mountains', wallpaper: 'wallpapers/optimized/Abstract-mountains-wallpapers.webp', thumb: 'wallpapers/thumbs/Abstract-mountains-wallpapers.webp' },
+        { id: 'black-sunset', name: 'Black Sunset', wallpaper: 'wallpapers/optimized/Firewatch-black-sunset.webp', thumb: 'wallpapers/thumbs/Firewatch-black-sunset.webp' },
+        { id: 'campo-santo', name: 'Campo Santo', wallpaper: 'wallpapers/optimized/Firewatch-campo-santo.webp', thumb: 'wallpapers/thumbs/Firewatch-campo-santo.webp' },
+        { id: 'forest-green', name: 'Forest Green', wallpaper: 'wallpapers/optimized/Firewatch-forest-green.webp', thumb: 'wallpapers/thumbs/Firewatch-forest-green.webp' },
+        { id: 'forest-night', name: 'Forest Night', wallpaper: 'wallpapers/optimized/Firewatch-forest-night.webp', thumb: 'wallpapers/thumbs/Firewatch-forest-night.webp' },
+        { id: 'pencil', name: 'Pencil', wallpaper: 'wallpapers/optimized/Firewatch-pencil.webp', thumb: 'wallpapers/thumbs/Firewatch-pencil.webp' },
+        { id: 'cabin-view', name: 'Cabin View', wallpaper: 'wallpapers/optimized/Firewatch-wallpapers-cabin-view.webp', thumb: 'wallpapers/thumbs/Firewatch-wallpapers-cabin-view.webp' },
+        { id: 'lakeside-sunrise', name: 'Lakeside Sunrise', wallpaper: 'wallpapers/optimized/Lakeside-sunrise.webp', thumb: 'wallpapers/thumbs/Lakeside-sunrise.webp' },
+        { id: 'lakeside-sunset', name: 'Lakeside Sunset', wallpaper: 'wallpapers/optimized/Lakeside-sunset.webp', thumb: 'wallpapers/thumbs/Lakeside-sunset.webp' },
+        { id: 'minimal-sunrise', name: 'Minimal Sunrise', wallpaper: 'wallpapers/optimized/Minimal-sunrise-lake.webp', thumb: 'wallpapers/thumbs/Minimal-sunrise-lake.webp' },
+        { id: 'valley', name: 'Valley', wallpaper: 'wallpapers/optimized/Valley.webp', thumb: 'wallpapers/thumbs/Valley.webp' },
+        { id: 'boat-sea-red', name: 'Boat at Sea', wallpaper: 'wallpapers/optimized/boat-sea-red.webp', thumb: 'wallpapers/thumbs/boat-sea-red.webp' }
     ];
 
     const THEME_IDS = THEMES.map((theme) => theme.id);

@@ -11,6 +11,10 @@ const FWSettings = window.FWSettings;
 const FWScene = window.FWScene;
 const root = document.documentElement;
 
+function assetUrl(path) {
+    return new URL(path, document.baseURI).href;
+}
+
 function readJSON(key, fallback) {
     try {
         const raw = localStorage.getItem(key);
@@ -2048,16 +2052,17 @@ function phaseForBackground() {
 
 function initBackground(url) {
     if (!bgLayers.length || !url) return;
+    const absolute = assetUrl(url);
     bgSwapToken++;
     bgLayers.forEach((layer, index) => {
         layer.style.transition = 'none';
-        layer.style.backgroundImage = index === 0 ? `url("${url}")` : 'none';
+        layer.style.backgroundImage = index === 0 ? `url("${absolute}")` : 'none';
         layer.style.opacity = index === 0 ? '1' : '0';
         layer.style.zIndex = index === 0 ? '2' : '1';
     });
     activeBgLayer = 0;
     currentBgUrl = url;
-    root.style.setProperty('--bg-image', `url("${url}")`);
+    root.style.setProperty('--bg-image', `url("${absolute}")`);
 }
 
 function setBackground(url, options = {}) {
@@ -2068,16 +2073,17 @@ function setBackground(url, options = {}) {
 
     const token = ++bgSwapToken;
 
-    const swap = (imageUrl) => {
+    const swap = () => {
         if (token !== bgSwapToken) return;
 
+        const absolute = assetUrl(url);
         const nextIndex = 1 - activeBgLayer;
         const nextLayer = bgLayers[nextIndex];
         const oldLayer = bgLayers[activeBgLayer];
         const fade = snap || reduceMotion ? 0 : Math.max(250, duration);
 
         nextLayer.style.transition = 'none';
-        nextLayer.style.backgroundImage = `url("${imageUrl}")`;
+        nextLayer.style.backgroundImage = `url("${absolute}")`;
         nextLayer.style.zIndex = '3';
         nextLayer.style.opacity = '0';
         oldLayer.style.zIndex = '2';
@@ -2098,8 +2104,8 @@ function setBackground(url, options = {}) {
         oldLayer.style.opacity = '0';
 
         activeBgLayer = nextIndex;
-        currentBgUrl = imageUrl;
-        root.style.setProperty('--bg-image', `url("${imageUrl}")`);
+        currentBgUrl = url;
+        root.style.setProperty('--bg-image', `url("${absolute}")`);
 
         window.setTimeout(() => {
             if (token !== bgSwapToken) return;
@@ -2111,15 +2117,15 @@ function setBackground(url, options = {}) {
     };
 
     if (snap || reduceMotion) {
-        swap(url);
+        swap();
         return;
     }
 
     // Wait for the image before fading, otherwise the layer flashes empty.
     const preload = new Image();
-    preload.onload = () => swap(url);
-    preload.onerror = () => swap(url);
-    preload.src = url;
+    preload.onload = swap;
+    preload.onerror = swap;
+    preload.src = assetUrl(url);
 }
 
 function refreshBackground(options = {}) {

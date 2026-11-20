@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="wallpapers/opt/sunset-bg.webp" alt="Firewatch Dashboard at sunset" />
+  <img src="wallpapers/optimized/sunset-bg.webp" alt="Firewatch Dashboard at sunset" />
 </p>
 
 <h1 align="center">Firewatch Dashboard</h1>
@@ -50,9 +50,9 @@ This is an unofficial tribute. It is not affiliated with Campo Santo or Valve, a
 ## Themes
 
 <p align="center">
-  <img src="wallpapers/opt/sunset-bg.webp" alt="Sunset theme" width="32%" />
-  <img src="wallpapers/opt/night-bg.webp" alt="Night theme" width="32%" />
-  <img src="wallpapers/opt/Firewatch-forest-green.webp" alt="Forest green theme" width="32%" />
+  <img src="wallpapers/optimized/sunset-bg.webp" alt="Sunset theme" width="32%" />
+  <img src="wallpapers/optimized/night-bg.webp" alt="Night theme" width="32%" />
+  <img src="wallpapers/optimized/Firewatch-forest-green.webp" alt="Forest green theme" width="32%" />
 </p>
 
 The **Live scene** mode uses 96 lake frames (`scene/lake/HHMM.webp`), one for each
@@ -93,9 +93,10 @@ node --test
 ## Performance
 
 The first load fetches one optimized background, not all fifteen. Wallpapers
-are stored as 2560×1440 WebP files in `wallpapers/opt/`, theme thumbnails live in
-`wallpapers/thumbs/`, and the scene frames load one at a time. The original
-wallpapers remain in `wallpapers/` for anyone who wants the full-size files.
+are stored as 2560×1440 WebP files in `wallpapers/optimized/`, theme thumbnails
+live in `wallpapers/thumbs/`, and the scene frames load one at a time. The
+original wallpapers remain in `wallpapers/` for anyone who wants the full-size
+files.
 
 ## Keyboard shortcuts
 
@@ -137,19 +138,21 @@ it does not create accounts or store your checklist, timer, or audio settings.
 
 ```text
 .
-├── index.html          Markup, metadata, boot script, Settings and About dialogs
-├── style.css           Themes, layout, panels, background stack, responsive styles
-├── script.js           Clock, background, timers, Ranger Log, audio, Settings
+├── index.html          Markup, metadata, Settings and About dialogs
+├── css/
+│   └── style.css       Themes, layout, panels, background stack, responsive styles
 ├── js/
-│   ├── settings-logic.js   Settings schema, migration, theme metadata
-│   └── scene-phase.js      96-frame scene selection, shared with the tests
+│   ├── app.js          Clock, background, timers, Ranger Log, audio, Settings
+│   ├── boot.js         Pre-paint theme and background preferences
+│   ├── settings.js     Settings schema, migration, theme metadata
+│   └── scene.js        96-frame scene selection, shared with the tests
 ├── tests/              Node test runner coverage for settings and scene logic
 ├── manifest.json       PWA metadata, screenshots, and shortcuts
 ├── vercel.json         Cache and security headers
 ├── icon/               App icons, including a maskable variant
 ├── scene/lake/         96 optimized lake frames (HHMM.webp)
 ├── wallpapers/
-│   ├── opt/            Optimized 2560×1440 WebP wallpapers
+│   ├── optimized/      Optimized 2560×1440 WebP wallpapers
 │   ├── thumbs/         Settings theme thumbnails
 │   └── *.jpg|png       Original wallpaper files
 └── ost/                Firewatch soundtrack files
