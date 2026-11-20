@@ -268,9 +268,7 @@ function applyDomTheme(theme) {
     root.setAttribute('data-theme', theme);
     updateThemeColor();
     refreshParticleColor();
-    if (typeof window.__fwRedrawParticles === 'function') {
-        window.__fwRedrawParticles();
-    }
+    redrawParticles();
 }
 
 function chooseTheme(theme, options = {}) {
@@ -312,9 +310,7 @@ function setClockPosition(position) {
     saveSettings({ clockPos: position, clockXY: null });
 
     // Clear any manual drag when switching presets.
-    if (typeof window.__resetClockPosition === 'function') {
-        window.__resetClockPosition();
-    }
+    clockPosition.reset();
     syncSettingsUI();
 }
 
@@ -325,7 +321,7 @@ function cycleClockPosition() {
 /* =============================================================
    CLOCK DRAG — freely reposition the clock anywhere
    ============================================================= */
-(function () {
+const clockPosition = (() => {
     const clockEl = document.getElementById('clock-container');
     const DEAD_ZONE = 6;
     const MARGIN = 8;
@@ -337,8 +333,17 @@ function cycleClockPosition() {
     let origTop = 0;
     let pointerId = null;
 
+    function rightOverflow() {
+        const rect = clockEl.getBoundingClientRect();
+        let right = rect.right;
+        clockEl.querySelectorAll('.clock-seconds, .clock-ampm').forEach((el) => {
+            right = Math.max(right, el.getBoundingClientRect().right);
+        });
+        return right - rect.right;
+    }
+
     function clampPosition(left, top) {
-        const maxLeft = Math.max(MARGIN, window.innerWidth - clockEl.offsetWidth - MARGIN);
+        const maxLeft = Math.max(MARGIN, window.innerWidth - clockEl.offsetWidth - rightOverflow() - MARGIN);
         const maxTop = Math.max(MARGIN, window.innerHeight - clockEl.offsetHeight - MARGIN);
         return {
             left: Math.min(Math.max(MARGIN, left), maxLeft),
@@ -455,8 +460,7 @@ function cycleClockPosition() {
         savePosition();
     });
 
-    window.__resetClockPosition = resetClockPosition;
-    window.__restoreClockPosition = restoreClockPosition;
+    return { reset: resetClockPosition, restore: restoreClockPosition };
 })();
 
 /* =============================================================
@@ -1201,7 +1205,7 @@ const runningSwEl = document.getElementById('running-stopwatch');
 
 function formatSW(ms) {
     const time = FWFormat.stopwatch(ms);
-    return `${time.minutes}:${time.seconds}<span style="font-size:1.4rem;opacity:0.5">.${time.hundredths}</span>`;
+    return `${time.minutes}:${time.seconds}<span class="sw-hundredths">.${time.hundredths}</span>`;
 }
 
 function updateSWDisplay() {
@@ -1243,8 +1247,7 @@ document.getElementById('sw-lap').addEventListener('click', () => {
     if (swTime > 0) {
         swLaps.push(swTime);
         const lapEl = document.createElement('div');
-        lapEl.style.padding = '0.15rem 0';
-        lapEl.style.borderBottom = '1px solid var(--widget-border)';
+        lapEl.className = 'sw-lap';
         const lap = FWFormat.stopwatch(swTime);
         lapEl.textContent = `Lap ${swLaps.length}: ${lap.minutes}:${lap.seconds}.${lap.hundredths}`;
         swLapsList.prepend(lapEl);
@@ -1972,10 +1975,11 @@ function animateParticles() {
     requestAnimationFrame(animateParticles);
 }
 
-refreshParticleColor();
-window.__fwRedrawParticles = () => {
+function redrawParticles() {
     if (reduceMotion && particleMode !== 'off') drawParticles(false);
-};
+}
+
+refreshParticleColor();
 
 applyParticleMode(particleMode, { redraw: false });
 
@@ -2354,9 +2358,7 @@ if (settingsDate) {
 
 if (settingsResetClockXY) {
     settingsResetClockXY.addEventListener('click', () => {
-        if (typeof window.__resetClockPosition === 'function') {
-            window.__resetClockPosition();
-        }
+        clockPosition.reset();
         if (dashboard) dashboard.setAttribute('data-clock-pos', fwSettings.clockPos);
         syncSettingsUI();
     });
@@ -2644,8 +2646,8 @@ updateClock();
 refreshBackground({ initial: true });
 syncSettingsUI();
 
-if (typeof window.__restoreClockPosition === 'function' && fwSettings.clockXY) {
-    window.__restoreClockPosition();
+if (fwSettings.clockXY) {
+    clockPosition.restore();
 }
 
 restorePomodoro();

@@ -406,15 +406,13 @@
         <div class="panel stopwatch-panel" id="stopwatch-panel" role="region" aria-label="Stopwatch"
             aria-hidden="true" inert>
             <div class="panel-title">Stopwatch</div>
-            <div class="timer-display" id="sw-display">00:00<span style="font-size:1.4rem;opacity:0.5">.00</span></div>
+            <div class="timer-display" id="sw-display">00:00<span class="sw-hundredths">.00</span></div>
             <div class="timer-controls">
                 <button class="timer-btn primary" id="sw-start">Start</button>
                 <button class="timer-btn" id="sw-lap">Lap</button>
                 <button class="timer-btn" id="sw-reset">Reset</button>
             </div>
-            <div id="sw-laps"
-                style="margin-top:0.7rem;max-height:100px;overflow-y:auto;font-size:0.7rem;color:var(--text-secondary);letter-spacing:0.05em;">
-            </div>
+            <div class="sw-laps" id="sw-laps"></div>
         </div>
 
         <!-- ====== RANGER LOG PANEL ====== -->
@@ -790,8 +788,7 @@
 
     <!-- ====== NOSCRIPT FALLBACK ====== -->
     <noscript>
-        <div
-            style="text-align:center;padding:3rem;color:#fff;background:#1a1a2e;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+        <div class="noscript-message">
             <h1>Firewatch Dashboard</h1>
             <p>A free, Firewatch-inspired productivity dashboard with a live clock, Pomodoro timer, stopwatch, and
                 Firewatch OST player.</p>

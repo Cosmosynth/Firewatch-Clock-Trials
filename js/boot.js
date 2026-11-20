@@ -1,10 +1,6 @@
 'use strict';
 
-/*
- * Applies saved theme and background preferences before the first paint.
- * Kept separate from app.js so index.html stays readable and the boot logic
- * is served from the same cached folder as the rest of the scripts.
- */
+/* Applies the saved theme and background before first paint. */
 (function () {
     const root = document.documentElement;
     const read = (key) => {
@@ -15,35 +11,17 @@
         }
     };
 
-    const settings = window.FWSettings
-        ? window.FWSettings.migrateSettings(read('fw.settings.v2'), read('fw.settings.v1'))
-        : Object.assign({
-            theme: 'sunset',
-            backgroundMode: 'wallpaper',
-            sceneMode: 'auto',
-            scrim: 0,
-            showSeconds: false,
-            showDate: true,
-            use24h: false
-        }, read('fw.settings.v2') || read('fw.settings.v1') || {});
-
-    let theme = settings.theme;
-    let backgroundUrl = window.FWSettings ? window.FWSettings.themeWallpaper(theme) : null;
-
-    if (window.FWSettings && window.FWScene) {
-        const phase = window.FWScene.phaseAt(
-            new Date(),
-            settings.backgroundMode === 'scene' ? settings.sceneMode : 'auto'
-        );
-
-        if (settings.backgroundMode === 'auto') {
-            theme = window.FWSettings.themeForBucket(phase.bucket);
-        }
-
-        backgroundUrl = settings.backgroundMode === 'scene'
-            ? window.FWScene.frameSrc(phase.index)
-            : window.FWSettings.themeWallpaper(theme);
-    }
+    const settings = window.FWSettings.migrateSettings(read('fw.settings.v2'), read('fw.settings.v1'));
+    const phase = window.FWScene.phaseAt(
+        new Date(),
+        settings.backgroundMode === 'scene' ? settings.sceneMode : 'auto'
+    );
+    const theme = settings.backgroundMode === 'auto'
+        ? window.FWSettings.themeForBucket(phase.bucket)
+        : settings.theme;
+    const backgroundUrl = settings.backgroundMode === 'scene'
+        ? window.FWScene.frameSrc(phase.index)
+        : window.FWSettings.themeWallpaper(theme);
 
     root.setAttribute('data-theme', theme);
     root.setAttribute('data-clock-format', settings.use24h ? '24' : '12');
@@ -52,12 +30,13 @@
     root.style.setProperty('--scrim', String((Number(settings.scrim) || 0) / 100));
 
     if (backgroundUrl) {
-        root.style.setProperty('--bg-image', `url("${new URL(backgroundUrl, document.baseURI).href}")`);
+        const absolute = new URL(backgroundUrl, document.baseURI).href;
+        root.style.setProperty('--bg-image', `url("${absolute}")`);
 
         const preload = document.createElement('link');
         preload.rel = 'preload';
         preload.as = 'image';
-        preload.href = backgroundUrl;
+        preload.href = absolute;
         document.head.appendChild(preload);
     }
 
