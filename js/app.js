@@ -9,6 +9,7 @@ const RANGER_KEY = 'fw.rangerlog.v1';
 
 const FWSettings = window.FWSettings;
 const FWScene = window.FWScene;
+const FWFormat = window.FWFormat;
 const root = document.documentElement;
 
 function assetUrl(path) {
@@ -148,10 +149,6 @@ if (alreadyVisited) {
 /* =============================================================
    CLOCK
    ============================================================= */
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'];
-
 const elHours = document.getElementById('clock-hours');
 const elMinutes = document.getElementById('clock-minutes');
 const elSeconds = document.getElementById('clock-seconds');
@@ -162,12 +159,7 @@ let use24h = !!fwSettings.use24h;
 const TAB_TITLE_SUFFIX = 'Firewatch';
 
 function updateTabTitle(now) {
-    const h = now.getHours();
-    const minutes = String(now.getMinutes()).padStart(2, '0');
-    const time = use24h
-        ? `${String(h).padStart(2, '0')}:${minutes}`
-        : `${String(h % 12 || 12).padStart(2, '0')}:${minutes} ${h >= 12 ? 'PM' : 'AM'}`;
-    const nextTitle = `${time} · ${TAB_TITLE_SUFFIX}`;
+    const nextTitle = `${FWFormat.clockText(now, use24h)} · ${TAB_TITLE_SUFFIX}`;
 
     if (document.title !== nextTitle) {
         document.title = nextTitle;
@@ -176,18 +168,13 @@ function updateTabTitle(now) {
 
 function updateClock() {
     const now = new Date();
-    let h = now.getHours();
+    const time = FWFormat.clockParts(now, use24h);
 
-    if (!use24h) {
-        const ampm = h >= 12 ? 'PM' : 'AM';
-        h = h % 12 || 12;
-        elAmPm.textContent = ampm;
-    }
-
-    elHours.textContent = String(h).padStart(2, '0');
-    elMinutes.textContent = String(now.getMinutes()).padStart(2, '0');
-    if (elSeconds) elSeconds.textContent = String(now.getSeconds()).padStart(2, '0');
-    if (elDate) elDate.textContent = `${DAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`;
+    if (!use24h) elAmPm.textContent = time.ampm;
+    elHours.textContent = time.hours;
+    elMinutes.textContent = time.minutes;
+    if (elSeconds) elSeconds.textContent = time.seconds;
+    if (elDate) elDate.textContent = FWFormat.dateText(now);
     updateTabTitle(now);
 }
 
@@ -1023,18 +1010,14 @@ function updatePomoHomeDisplay() {
     runningPomoEl.hidden = !active;
     if (!active) return;
 
-    const m = Math.floor(Math.max(0, pomoTime) / 60);
-    const s = Math.max(0, pomoTime) % 60;
-    const text = `Pomodoro ${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    const text = `Pomodoro ${FWFormat.duration(pomoTime)}`;
     if (runningPomoEl.textContent !== text) {
         runningPomoEl.textContent = text;
     }
 }
 
 function updatePomoDisplay() {
-    const m = Math.floor(Math.max(0, pomoTime) / 60);
-    const s = Math.max(0, pomoTime) % 60;
-    pomoDisplay.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    pomoDisplay.textContent = FWFormat.duration(pomoTime);
 
     const total = totalForPhase();
     const progress = total > 0 ? 1 - (pomoTime / total) : 0;
@@ -1217,20 +1200,8 @@ const swLapsList = document.getElementById('sw-laps');
 const runningSwEl = document.getElementById('running-stopwatch');
 
 function formatSW(ms) {
-    const totalSec = Math.floor(ms / 1000);
-    const m = Math.floor(totalSec / 60);
-    const s = totalSec % 60;
-    const cs = Math.floor((ms % 1000) / 10);
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}<span style="font-size:1.4rem;opacity:0.5">.${String(cs).padStart(2, '0')}</span>`;
-}
-
-function formatSWText(ms) {
-    const totalSec = Math.floor(ms / 1000);
-    const h = Math.floor(totalSec / 3600);
-    const m = Math.floor((totalSec % 3600) / 60);
-    const s = totalSec % 60;
-    if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    const time = FWFormat.stopwatch(ms);
+    return `${time.minutes}:${time.seconds}<span style="font-size:1.4rem;opacity:0.5">.${time.hundredths}</span>`;
 }
 
 function updateSWDisplay() {
@@ -1243,7 +1214,7 @@ function updateSwHomeDisplay(force = false) {
     runningSwEl.hidden = !active;
     if (!active) return;
 
-    const text = `Stopwatch ${formatSWText(swTime)}`;
+    const text = `Stopwatch ${FWFormat.elapsed(swTime)}`;
     if (force || runningSwEl.textContent !== text) {
         runningSwEl.textContent = text;
     }
@@ -1274,7 +1245,8 @@ document.getElementById('sw-lap').addEventListener('click', () => {
         const lapEl = document.createElement('div');
         lapEl.style.padding = '0.15rem 0';
         lapEl.style.borderBottom = '1px solid var(--widget-border)';
-        lapEl.textContent = `Lap ${swLaps.length}: ${String(Math.floor(swTime / 60000)).padStart(2, '0')}:${String(Math.floor((swTime % 60000) / 1000)).padStart(2, '0')}.${String(Math.floor((swTime % 1000) / 10)).padStart(2, '0')}`;
+        const lap = FWFormat.stopwatch(swTime);
+        lapEl.textContent = `Lap ${swLaps.length}: ${lap.minutes}:${lap.seconds}.${lap.hundredths}`;
         swLapsList.prepend(lapEl);
     }
 });
@@ -1360,7 +1332,7 @@ OST_TRACKS.forEach((track, idx) => {
     item.className = 'ost-tracklist-item';
     item.dataset.index = String(idx);
     item.setAttribute('aria-label', `Play ${track.title}`);
-    item.innerHTML = `<span class="ost-tl-num">${String(idx + 1).padStart(2, '0')}</span><span class="ost-tl-title">${track.title}</span>`;
+    item.innerHTML = `<span class="ost-tl-num">${FWFormat.pad2(idx + 1)}</span><span class="ost-tl-title">${track.title}</span>`;
     item.addEventListener('click', () => { loadTrack(idx); playTrack(); });
     ostTracklist.appendChild(item);
 });
@@ -1375,13 +1347,6 @@ ostTracklistToggle.addEventListener('click', () => {
 });
 
 // --- Helpers ---
-function formatTime(sec) {
-    if (!sec || isNaN(sec)) return '0:00';
-    const m = Math.floor(sec / 60);
-    const s = Math.floor(sec % 60);
-    return `${m}:${String(s).padStart(2, '0')}`;
-}
-
 function highlightTracklistItem() {
     ostTracklist.querySelectorAll('.ost-tracklist-item').forEach((el, i) => {
         const active = i === ostCurrentIndex;
@@ -1561,12 +1526,12 @@ ostAudio.addEventListener('timeupdate', () => {
     const pct = (ostAudio.currentTime / ostAudio.duration) * 100;
     ostProgressFill.style.width = `${pct}%`;
     ostProgressThumb.style.left = `${pct}%`;
-    ostTimeCurrent.textContent = formatTime(ostAudio.currentTime);
+    ostTimeCurrent.textContent = FWFormat.trackTime(ostAudio.currentTime);
     ostProgressBar.setAttribute('aria-valuenow', String(Math.round(pct)));
 });
 
 ostAudio.addEventListener('loadedmetadata', () => {
-    ostTimeTotal.textContent = formatTime(ostAudio.duration);
+    ostTimeTotal.textContent = FWFormat.trackTime(ostAudio.duration);
 });
 
 // Seeking via progress bar — pointer events cover mouse, touch, and pen
@@ -1579,7 +1544,7 @@ function seekFromPointer(e) {
         ostAudio.currentTime = pct * ostAudio.duration;
         ostProgressFill.style.width = `${pct * 100}%`;
         ostProgressThumb.style.left = `${pct * 100}%`;
-        ostTimeCurrent.textContent = formatTime(ostAudio.currentTime);
+        ostTimeCurrent.textContent = FWFormat.trackTime(ostAudio.currentTime);
         ostProgressBar.setAttribute('aria-valuenow', String(Math.round(pct * 100)));
     }
 }
@@ -1708,7 +1673,7 @@ LOFI_STATIONS.forEach((station, idx) => {
     item.className = 'ost-tracklist-item'; // Reuse class for styling
     item.dataset.index = String(idx);
     item.setAttribute('aria-label', `Play ${station.title}`);
-    item.innerHTML = `<span class="ost-tl-num">${String(idx + 1).padStart(2, '0')}</span><span class="ost-tl-title">${station.title}</span>`;
+    item.innerHTML = `<span class="ost-tl-num">${FWFormat.pad2(idx + 1)}</span><span class="ost-tl-title">${station.title}</span>`;
     item.addEventListener('click', () => {
         if (musicMode !== 'lofi') return;
         loadLofiStation(idx);

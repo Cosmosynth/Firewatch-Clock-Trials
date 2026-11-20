@@ -83,8 +83,9 @@ classic script, not an ES module.
 
 ## Tests
 
-The time-of-day and settings logic has no DOM dependencies and runs on Node's
-built-in test runner. There is still no install step and no test framework.
+The time-of-day, settings, and formatting logic has no DOM dependencies and
+runs on Node's built-in test runner. There is still no install step and no test
+framework.
 
 ```bash
 node --test
@@ -145,8 +146,9 @@ it does not create accounts or store your checklist, timer, or audio settings.
 │   ├── app.js          Clock, background, timers, Ranger Log, audio, Settings
 │   ├── boot.js         Pre-paint theme and background preferences
 │   ├── settings.js     Settings schema, migration, theme metadata
-│   └── scene.js        96-frame scene selection, shared with the tests
-├── tests/              Node test runner coverage for settings and scene logic
+│   ├── scene.js        96-frame scene selection, shared with the tests
+│   └── format.js       Clock, timer, and track-time formatting helpers
+├── tests/              Node test runner coverage for settings, scene, and format logic
 ├── manifest.json       PWA metadata, screenshots, and shortcuts
 ├── vercel.json         Cache and security headers
 ├── icon/               App icons, including a maskable variant
