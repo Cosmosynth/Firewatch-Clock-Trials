@@ -699,17 +699,27 @@ html[data-clock-format="24"] .clock-ampm {
     display: inline-block;
 }
 
-.clock-seconds {
+.clock-meta {
     position: absolute;
     left: 100%;
-    bottom: 0;
-    display: none;
-    margin-left: 0.1em;
+    top: 0;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
     font-size: 0.36em;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.clock-seconds {
+    display: none;
+    min-width: 1.42em; /* keep AM/PM steady as the digits change */
+    margin-left: 0.1em;
+    margin-bottom: 0.13em; /* lift the seconds onto the digits' baseline */
+    font-size: 1em;
     font-weight: 400;
     letter-spacing: 0.06em;
     opacity: 0.72;
-    white-space: nowrap;
 }
 
 html[data-show-seconds="true"] .clock-seconds {
