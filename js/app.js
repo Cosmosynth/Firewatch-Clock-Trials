@@ -1328,16 +1328,37 @@ const lofiTracklist = document.getElementById('lofi-tracklist');
 const PLAY_SVG = '<polygon points="6,3 20,12 6,21" />';
 const PAUSE_SVG = '<rect x="5" y="3" width="5" height="18" rx="1" /><rect x="14" y="3" width="5" height="18" rx="1" />';
 
-// --- Build track list UI ---
-OST_TRACKS.forEach((track, idx) => {
-    const item = document.createElement('button');
-    item.type = 'button';
-    item.className = 'ost-tracklist-item';
-    item.dataset.index = String(idx);
-    item.setAttribute('aria-label', `Play ${track.title}`);
-    item.innerHTML = `<span class="ost-tl-num">${FWFormat.pad2(idx + 1)}</span><span class="ost-tl-title">${track.title}</span>`;
-    item.addEventListener('click', () => { loadTrack(idx); playTrack(); });
-    ostTracklist.appendChild(item);
+function setTransportPlaying(playing) {
+    ostPlayIcon.innerHTML = playing ? PAUSE_SVG : PLAY_SVG;
+    ostMusicBars.forEach((bar) => bar.classList.toggle('playing', playing));
+}
+
+// --- Track list UI (shared by OST and radio) ---
+function buildTrackList(container, tracks, onPick) {
+    tracks.forEach((track, index) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'ost-tracklist-item';
+        item.dataset.index = String(index);
+        item.setAttribute('aria-label', `Play ${track.title}`);
+        item.innerHTML = `<span class="ost-tl-num">${FWFormat.pad2(index + 1)}</span><span class="ost-tl-title">${track.title}</span>`;
+        item.addEventListener('click', () => onPick(index));
+        container.appendChild(item);
+    });
+}
+
+function highlightTrack(container, index) {
+    container.querySelectorAll('.ost-tracklist-item').forEach((item, itemIndex) => {
+        const active = itemIndex === index;
+        item.classList.toggle('active', active);
+        if (active) item.setAttribute('aria-current', 'true');
+        else item.removeAttribute('aria-current');
+    });
+}
+
+buildTrackList(ostTracklist, OST_TRACKS, (index) => {
+    loadTrack(index);
+    playTrack();
 });
 
 // --- Tracklist toggle ---
@@ -1350,15 +1371,6 @@ ostTracklistToggle.addEventListener('click', () => {
 });
 
 // --- Helpers ---
-function highlightTracklistItem() {
-    ostTracklist.querySelectorAll('.ost-tracklist-item').forEach((el, i) => {
-        const active = i === ostCurrentIndex;
-        el.classList.toggle('active', active);
-        if (active) el.setAttribute('aria-current', 'true');
-        else el.removeAttribute('aria-current');
-    });
-}
-
 function generateShuffleQueue() {
     ostShuffleQueue = [...Array(OST_TRACKS.length).keys()];
     // Fisher-Yates shuffle
@@ -1387,7 +1399,7 @@ function loadTrack(index) {
     ostProgressFill.style.width = '0%';
     ostProgressThumb.style.left = '0%';
     ostProgressBar.setAttribute('aria-valuenow', '0');
-    highlightTracklistItem();
+    highlightTrack(ostTracklist, ostCurrentIndex);
     saveSettings({ ostIndex: index });
 
     // Sync top-left widget if in OST mode
@@ -1400,12 +1412,11 @@ function loadTrack(index) {
 function playTrack() {
     ostAudio.play().then(() => {
         ostIsPlaying = true;
-        ostPlayIcon.innerHTML = PAUSE_SVG;
-        ostMusicBars.forEach(b => b.classList.add('playing'));
+        setTransportPlaying(true);
 
         // Sync top-left widget
         if (musicMode === 'ost') {
-            lofiStatusText.textContent = "Now Playing";
+            lofiStatusText.textContent = 'Now Playing';
             lofiWidget.classList.add('playing');
         }
     }).catch(e => console.warn('Audio play error:', e));
@@ -1414,12 +1425,11 @@ function playTrack() {
 function pauseTrack() {
     ostAudio.pause();
     ostIsPlaying = false;
-    ostPlayIcon.innerHTML = PLAY_SVG;
-    ostMusicBars.forEach(b => b.classList.remove('playing'));
+    setTransportPlaying(false);
 
     // Sync top-left widget
     if (musicMode === 'ost') {
-        lofiStatusText.textContent = "Paused";
+        lofiStatusText.textContent = 'Paused';
         lofiWidget.classList.remove('playing');
     }
 }
@@ -1670,31 +1680,12 @@ function updateTrackNameDisplay(text) {
 }
 
 // --- Build Lofi track list UI ---
-LOFI_STATIONS.forEach((station, idx) => {
-    const item = document.createElement('button');
-    item.type = 'button';
-    item.className = 'ost-tracklist-item'; // Reuse class for styling
-    item.dataset.index = String(idx);
-    item.setAttribute('aria-label', `Play ${station.title}`);
-    item.innerHTML = `<span class="ost-tl-num">${FWFormat.pad2(idx + 1)}</span><span class="ost-tl-title">${station.title}</span>`;
-    item.addEventListener('click', () => {
-        if (musicMode !== 'lofi') return;
-        loadLofiStation(idx);
-        playLofi();
-    });
-    lofiTracklist.appendChild(item);
+buildTrackList(lofiTracklist, LOFI_STATIONS, (index) => {
+    if (musicMode !== 'lofi') return;
+    loadLofiStation(index);
+    playLofi();
 });
-
-function highlightLofiItem() {
-    lofiTracklist.querySelectorAll('.ost-tracklist-item').forEach((el, i) => {
-        const active = i === lofiCurrentIndex;
-        el.classList.toggle('active', active);
-        if (active) el.setAttribute('aria-current', 'true');
-        else el.removeAttribute('aria-current');
-    });
-}
-// Init highlight
-highlightLofiItem();
+highlightTrack(lofiTracklist, lofiCurrentIndex);
 
 function loadLofiStation(index) {
     if (!Number.isFinite(index) || index < 0 || index >= LOFI_STATIONS.length) return;
@@ -1702,7 +1693,7 @@ function loadLofiStation(index) {
     lofiCurrentIndex = index;
     const station = LOFI_STATIONS[index];
     lofiAudio.src = station.file;
-    highlightLofiItem();
+    highlightTrack(lofiTracklist, lofiCurrentIndex);
     saveSettings({ lofiIndex: index });
 
     if (musicMode === 'lofi') {
@@ -1719,8 +1710,7 @@ function markLofiPlaying() {
     if (musicMode === 'lofi') {
         lofiStatusText.textContent = 'Live Now';
         lofiWidget.classList.add('playing');
-        ostPlayIcon.innerHTML = PAUSE_SVG;
-        ostMusicBars.forEach(b => b.classList.add('playing'));
+        setTransportPlaying(true);
         updateTrackNameDisplay(LOFI_STATIONS[lofiCurrentIndex].title);
     }
 }
@@ -1735,8 +1725,7 @@ function handleLofiFailure(message) {
     lofiFailures++;
     lofiIsPlaying = false;
     lofiWidget.classList.remove('playing');
-    ostMusicBars.forEach(b => b.classList.remove('playing'));
-    ostPlayIcon.innerHTML = PLAY_SVG;
+    setTransportPlaying(false);
 
     if (musicMode !== 'lofi') return;
 
@@ -1784,8 +1773,7 @@ function pauseLofi() {
     lofiIsPlaying = false;
     lofiStatusText.textContent = 'Paused';
     lofiWidget.classList.remove('playing');
-    ostPlayIcon.innerHTML = PLAY_SVG;
-    ostMusicBars.forEach(b => b.classList.remove('playing'));
+    setTransportPlaying(false);
 }
 
 lofiAudio.addEventListener('playing', markLofiPlaying);
@@ -1808,6 +1796,24 @@ lofiAudio.addEventListener('stalled', () => {
 });
 
 // --- Mode switching ---
+function syncMusicWidget() {
+    if (musicMode === 'lofi') {
+        setTransportPlaying(lofiIsPlaying);
+        lofiWidget.classList.toggle('playing', lofiIsPlaying);
+        lofiStatusText.textContent = lofiIsPlaying ? 'Live Now' : 'Radio Ready';
+        updateTrackNameDisplay(LOFI_STATIONS[lofiCurrentIndex].title);
+        return;
+    }
+
+    setTransportPlaying(ostIsPlaying);
+    lofiWidget.classList.toggle('playing', ostIsPlaying);
+    lofiStatusText.textContent = ostIsPlaying
+        ? 'Now Playing'
+        : (ostAudio.currentTime > 0 ? 'Paused' : 'Ready');
+    const track = OST_TRACKS[ostCurrentIndex];
+    if (track) updateTrackNameDisplay(track.title);
+}
+
 function setMusicMode(mode, persist = true) {
     musicMode = mode === 'lofi' ? 'lofi' : 'ost';
     const isLofi = musicMode === 'lofi';
@@ -1825,23 +1831,7 @@ function setMusicMode(mode, persist = true) {
     if (isLofi && ostIsPlaying) pauseTrack();
     if (!isLofi && lofiIsPlaying) pauseLofi();
 
-    if (isLofi) {
-        ostPlayIcon.innerHTML = lofiIsPlaying ? PAUSE_SVG : PLAY_SVG;
-        ostMusicBars.forEach(b => b.classList.toggle('playing', lofiIsPlaying));
-        lofiStatusText.textContent = lofiIsPlaying ? 'Live Now' : 'Radio Ready';
-        updateTrackNameDisplay(LOFI_STATIONS[lofiCurrentIndex].title);
-        lofiWidget.classList.toggle('playing', lofiIsPlaying);
-    } else {
-        ostPlayIcon.innerHTML = ostIsPlaying ? PAUSE_SVG : PLAY_SVG;
-        ostMusicBars.forEach(b => b.classList.toggle('playing', ostIsPlaying));
-        lofiStatusText.textContent = ostIsPlaying
-            ? 'Now Playing'
-            : (ostAudio.currentTime > 0 ? 'Paused' : 'Ready');
-        const track = OST_TRACKS[ostCurrentIndex];
-        if (track) updateTrackNameDisplay(track.title);
-        lofiWidget.classList.toggle('playing', ostIsPlaying);
-    }
-
+    syncMusicWidget();
     if (persist) saveSettings({ musicMode });
 }
 
@@ -2222,20 +2212,34 @@ function setSceneMode(mode) {
     syncSettingsUI();
 }
 
+function applyClockDisplay() {
+    root.setAttribute('data-show-seconds', fwSettings.showSeconds ? 'true' : 'false');
+    root.setAttribute('data-show-date', fwSettings.showDate ? 'true' : 'false');
+    root.style.setProperty('--scrim', String((Number(fwSettings.scrim) || 0) / 100));
+}
+
+function bindControl(element, eventName, handler) {
+    if (element) element.addEventListener(eventName, () => handler(element));
+}
+
+function bindGroup(selector, handler) {
+    document.querySelectorAll(selector).forEach((element) => {
+        element.addEventListener('click', () => handler(element));
+    });
+}
+
+function syncPressed(selector, key, value) {
+    document.querySelectorAll(selector).forEach((element) => {
+        element.setAttribute('aria-pressed', String(element.dataset[key] === value));
+    });
+}
+
 function syncSettingsUI() {
     if (!settingsDialog) return;
 
-    document.querySelectorAll('#settings-bg-modes [data-bg-mode]').forEach((button) => {
-        button.setAttribute('aria-pressed', String(button.dataset.bgMode === fwSettings.backgroundMode));
-    });
-
-    document.querySelectorAll('#settings-particles [data-particles]').forEach((button) => {
-        button.setAttribute('aria-pressed', String(button.dataset.particles === fwSettings.particles));
-    });
-
-    document.querySelectorAll('#scene-mode-row [data-scene-mode]').forEach((button) => {
-        button.setAttribute('aria-pressed', String(button.dataset.sceneMode === fwSettings.sceneMode));
-    });
+    syncPressed('#settings-bg-modes [data-bg-mode]', 'bgMode', fwSettings.backgroundMode);
+    syncPressed('#settings-particles [data-particles]', 'particles', fwSettings.particles);
+    syncPressed('#scene-mode-row [data-scene-mode]', 'sceneMode', fwSettings.sceneMode);
 
     document.querySelectorAll('#settings-clock-pos [data-pos]').forEach((button) => {
         const pressed = !fwSettings.clockXY && button.dataset.pos === fwSettings.clockPos;
@@ -2301,83 +2305,58 @@ if (settingsDialog) {
     });
 }
 
-if (settingsCloseBtn) settingsCloseBtn.addEventListener('click', closeSettings);
 const settingsOpenBtn = document.getElementById('btn-settings');
-if (settingsOpenBtn) settingsOpenBtn.addEventListener('click', openSettings);
+bindControl(settingsCloseBtn, 'click', closeSettings);
+bindControl(settingsOpenBtn, 'click', openSettings);
 
-document.querySelectorAll('#settings-bg-modes [data-bg-mode]').forEach((button) => {
-    button.addEventListener('click', () => setBackgroundMode(button.dataset.bgMode));
+bindGroup('#settings-bg-modes [data-bg-mode]', (button) => setBackgroundMode(button.dataset.bgMode));
+bindGroup('#scene-mode-row [data-scene-mode]', (button) => setSceneMode(button.dataset.sceneMode));
+bindGroup('#settings-particles [data-particles]', (button) => {
+    saveSettings({ particles: button.dataset.particles });
+    applyParticleMode(fwSettings.particles);
+    syncSettingsUI();
+});
+bindGroup('#settings-clock-pos [data-pos]', (button) => setClockPosition(button.dataset.pos));
+
+bindControl(settingsScrim, 'input', (element) => {
+    const value = Math.min(70, Math.max(0, parseInt(element.value, 10) || 0));
+    saveSettings({ scrim: value });
+    if (settingsScrimValue) settingsScrimValue.textContent = `${value}%`;
+    applyClockDisplay();
 });
 
-document.querySelectorAll('#scene-mode-row [data-scene-mode]').forEach((button) => {
-    button.addEventListener('click', () => setSceneMode(button.dataset.sceneMode));
+bindControl(settingsFormat, 'change', (element) => {
+    setClockFormat(element.value === '24');
 });
 
-document.querySelectorAll('#settings-particles [data-particles]').forEach((button) => {
-    button.addEventListener('click', () => {
-        saveSettings({ particles: button.dataset.particles });
-        applyParticleMode(fwSettings.particles);
-        syncSettingsUI();
-    });
+bindControl(settingsSeconds, 'change', (element) => {
+    saveSettings({ showSeconds: element.checked });
+    applyClockDisplay();
+    updateClock();
 });
 
-document.querySelectorAll('#settings-clock-pos [data-pos]').forEach((button) => {
-    button.addEventListener('click', () => setClockPosition(button.dataset.pos));
+bindControl(settingsDate, 'change', (element) => {
+    saveSettings({ showDate: element.checked });
+    applyClockDisplay();
+    updateClock();
 });
 
-if (settingsScrim) {
-    settingsScrim.addEventListener('input', () => {
-        const value = Math.min(70, Math.max(0, parseInt(settingsScrim.value, 10) || 0));
-        saveSettings({ scrim: value });
-        if (settingsScrimValue) settingsScrimValue.textContent = `${value}%`;
-        root.style.setProperty('--scrim', String(value / 100));
-    });
-}
+bindControl(settingsResetClockXY, 'click', () => {
+    clockPosition.reset();
+    if (dashboard) dashboard.setAttribute('data-clock-pos', fwSettings.clockPos);
+    syncSettingsUI();
+});
 
-if (settingsFormat) {
-    settingsFormat.addEventListener('change', () => {
-        setClockFormat(settingsFormat.value === '24');
-    });
-}
+bindControl(settingsMusicMode, 'change', (element) => {
+    setMusicMode(element.value === 'lofi' ? 'lofi' : 'ost');
+    syncSettingsUI();
+});
 
-if (settingsSeconds) {
-    settingsSeconds.addEventListener('change', () => {
-        saveSettings({ showSeconds: settingsSeconds.checked });
-        root.setAttribute('data-show-seconds', fwSettings.showSeconds ? 'true' : 'false');
-        updateClock();
-    });
-}
-
-if (settingsDate) {
-    settingsDate.addEventListener('change', () => {
-        saveSettings({ showDate: settingsDate.checked });
-        root.setAttribute('data-show-date', fwSettings.showDate ? 'true' : 'false');
-        updateClock();
-    });
-}
-
-if (settingsResetClockXY) {
-    settingsResetClockXY.addEventListener('click', () => {
-        clockPosition.reset();
-        if (dashboard) dashboard.setAttribute('data-clock-pos', fwSettings.clockPos);
-        syncSettingsUI();
-    });
-}
-
-if (settingsMusicMode) {
-    settingsMusicMode.addEventListener('change', () => {
-        setMusicMode(settingsMusicMode.value === 'lofi' ? 'lofi' : 'ost');
-        syncSettingsUI();
-    });
-}
-
-if (settingsChime) {
-    settingsChime.addEventListener('change', () => {
-        pomoSoundOn = settingsChime.checked;
-        saveSettings({ pomoSoundOn });
-        syncPomoSoundButton();
-    });
-}
+bindControl(settingsChime, 'change', (element) => {
+    pomoSoundOn = element.checked;
+    saveSettings({ pomoSoundOn });
+    syncPomoSoundButton();
+});
 
 /* --- Backup, restore, reset --- */
 function exportBackup() {
@@ -2636,9 +2615,7 @@ document.addEventListener('MSFullscreenChange', updateFullscreenIcon);
 /* =============================================================
    BOOT — apply saved state after every module is ready
    ============================================================= */
-root.setAttribute('data-show-seconds', fwSettings.showSeconds ? 'true' : 'false');
-root.setAttribute('data-show-date', fwSettings.showDate ? 'true' : 'false');
-root.style.setProperty('--scrim', String((Number(fwSettings.scrim) || 0) / 100));
+applyClockDisplay();
 
 setClockFormat(use24h, { persist: false, animate: false });
 updateThemeColor();
