@@ -661,8 +661,10 @@ function updateRangerSummary() {
     rangerCountEl.textContent = `${done} / ${total}`;
     rangerEmptyEl.hidden = total > 0;
     rangerClearBtn.disabled = done === 0;
-    rangerClearBtn.style.opacity = done === 0 ? '0.4' : '';
-    rangerClearBtn.style.pointerEvents = done === 0 ? 'none' : '';
+}
+
+function rangerCheckLabel(item) {
+    return `${item.done ? 'Mark as not done' : 'Mark as done'}: ${item.text}`;
 }
 
 function renderRangerLog() {
@@ -677,18 +679,12 @@ function renderRangerLog() {
         checkbox.className = 'ranger-check';
         checkbox.id = `ranger-item-${item.id}`;
         checkbox.checked = item.done;
-        checkbox.setAttribute(
-            'aria-label',
-            `${item.done ? 'Mark as not done' : 'Mark as done'}: ${item.text}`
-        );
+        checkbox.setAttribute('aria-label', rangerCheckLabel(item));
         checkbox.addEventListener('change', () => {
             item.done = checkbox.checked;
             item.completedAt = item.done ? Date.now() : null;
             li.classList.toggle('done', item.done);
-            checkbox.setAttribute(
-                'aria-label',
-                `${item.done ? 'Mark as not done' : 'Mark as done'}: ${item.text}`
-            );
+            checkbox.setAttribute('aria-label', rangerCheckLabel(item));
             saveRangerItems();
             updateRangerSummary();
         });
@@ -782,6 +778,9 @@ const pomoRing = document.getElementById('pomo-ring-fill');
 const pomoStartBtn = document.getElementById('pomo-start');
 const pomoResetBtn = document.getElementById('pomo-reset');
 const pomoApplyBtn = document.getElementById('pomo-apply-custom');
+const pomoCustomFocus = document.getElementById('pomo-custom-focus');
+const pomoCustomShort = document.getElementById('pomo-custom-short');
+const pomoCustomLong = document.getElementById('pomo-custom-long');
 const runningPomoEl = document.getElementById('running-pomodoro');
 const pomoCircumference = 2 * Math.PI * 42;
 const POMO_TICK_MS = 250;
@@ -920,6 +919,13 @@ function syncPomoControlsDisabled() {
     pomoApplyBtn.disabled = pomoRunning;
 }
 
+function syncPomoUI() {
+    updatePomoDisplay();
+    updatePomoDots();
+    syncPomoStartButton();
+    syncPomoControlsDisabled();
+}
+
 function syncPresetButtons() {
     const focus = parseInt(fwSettings.pomo.focus, 10);
     const short = parseInt(fwSettings.pomo.short, 10);
@@ -943,6 +949,12 @@ function persistPomoState() {
     });
 }
 
+function syncPomoInputs() {
+    pomoCustomFocus.value = POMO_FOCUS / 60;
+    pomoCustomShort.value = POMO_BREAK / 60;
+    pomoCustomLong.value = POMO_LONG_BREAK / 60;
+}
+
 function applyPomoTimes(focusMin, shortMin, longMin) {
     if (pomoRunning) return false; // never change a session in progress
 
@@ -956,9 +968,7 @@ function applyPomoTimes(focusMin, shortMin, longMin) {
     pomoLabel.textContent = 'Focus Session';
 
     // Keep the custom inputs and settings in sync.
-    document.getElementById('pomo-custom-focus').value = POMO_FOCUS / 60;
-    document.getElementById('pomo-custom-short').value = POMO_BREAK / 60;
-    document.getElementById('pomo-custom-long').value = POMO_LONG_BREAK / 60;
+    syncPomoInputs();
     saveSettings({
         pomo: {
             focus: POMO_FOCUS / 60,
@@ -967,10 +977,7 @@ function applyPomoTimes(focusMin, shortMin, longMin) {
         }
     });
 
-    updatePomoDisplay();
-    updatePomoDots();
-    syncPomoStartButton();
-    syncPomoControlsDisabled();
+    syncPomoUI();
     syncPresetButtons();
     persistPomoState();
     return true;
@@ -991,13 +998,9 @@ document.querySelectorAll('.pomo-preset').forEach(btn => {
 pomoApplyBtn.addEventListener('click', () => {
     if (pomoRunning) return;
 
-    const focusMin = clampMinutes(document.getElementById('pomo-custom-focus').value, 1, 180, 25);
-    const shortMin = clampMinutes(document.getElementById('pomo-custom-short').value, 1, 60, 5);
-    const longMin = clampMinutes(document.getElementById('pomo-custom-long').value, 1, 60, 15);
-
-    document.getElementById('pomo-custom-focus').value = focusMin;
-    document.getElementById('pomo-custom-short').value = shortMin;
-    document.getElementById('pomo-custom-long').value = longMin;
+    const focusMin = clampMinutes(pomoCustomFocus.value, 1, 180, 25);
+    const shortMin = clampMinutes(pomoCustomShort.value, 1, 60, 5);
+    const longMin = clampMinutes(pomoCustomLong.value, 1, 60, 15);
 
     applyPomoTimes(focusMin, shortMin, longMin);
 
@@ -1060,9 +1063,13 @@ function startPomoTicker() {
     pomoInterval = window.setInterval(tickPomo, POMO_TICK_MS);
 }
 
-function completePomoPhase(silent = false) {
+function stopPomoTicker() {
     window.clearInterval(pomoInterval);
     pomoInterval = null;
+}
+
+function completePomoPhase(silent = false) {
+    stopPomoTicker();
     pomoRunning = false;
     pomoEndAt = null;
     pomoTime = 0;
@@ -1084,10 +1091,7 @@ function completePomoPhase(silent = false) {
 
     pomoTime = totalForPhase();
     pomoLabel.textContent = phaseLabel();
-    updatePomoDisplay();
-    updatePomoDots();
-    syncPomoStartButton();
-    syncPomoControlsDisabled();
+    syncPomoUI();
     persistPomoState();
 }
 
@@ -1096,9 +1100,7 @@ function startPomo() {
     pomoRunning = true;
     pomoEndAt = Date.now() + pomoTime * 1000;
     startPomoTicker();
-    syncPomoStartButton();
-    syncPomoControlsDisabled();
-    updatePomoHomeDisplay();
+    syncPomoUI();
     persistPomoState();
 }
 
@@ -1107,17 +1109,14 @@ function pausePomo() {
     pomoTime = Math.max(0, Math.ceil((pomoEndAt - Date.now()) / 1000));
     pomoRunning = false;
     pomoEndAt = null;
-    window.clearInterval(pomoInterval);
-    pomoInterval = null;
+    stopPomoTicker();
 
     if (pomoTime <= 0) {
         completePomoPhase();
         return;
     }
 
-    updatePomoDisplay();
-    syncPomoStartButton();
-    syncPomoControlsDisabled();
+    syncPomoUI();
     persistPomoState();
 }
 
@@ -1132,18 +1131,14 @@ pomoStartBtn.addEventListener('click', () => {
 
 /* --- Reset --- */
 pomoResetBtn.addEventListener('click', () => {
-    window.clearInterval(pomoInterval);
-    pomoInterval = null;
+    stopPomoTicker();
     pomoRunning = false;
     pomoEndAt = null;
     pomoIsFocus = true;
     pomoTime = POMO_FOCUS;
     pomoSessions = 0;
-    pomoLabel.textContent = 'Focus Session';
-    updatePomoDisplay();
-    updatePomoDots();
-    syncPomoStartButton();
-    syncPomoControlsDisabled();
+    pomoLabel.textContent = phaseLabel();
+    syncPomoUI();
     persistPomoState();
 });
 
@@ -1177,10 +1172,8 @@ function restorePomodoro() {
         }
     }
 
-    updatePomoDisplay();
-    updatePomoDots();
-    syncPomoStartButton();
-    syncPomoControlsDisabled();
+    syncPomoInputs();
+    syncPomoUI();
     syncPresetButtons();
     persistPomoState();
 }

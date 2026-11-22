@@ -1837,6 +1837,14 @@ body.panel-open .running-timers {
     border-color: var(--widget-border);
 }
 
+.ranger-clear:disabled {
+    opacity: 0.4;
+    cursor: default;
+    background: transparent;
+    color: var(--text-secondary);
+    border-color: var(--widget-border);
+}
+
 .ranger-list {
     list-style: none;
     margin: 0;
