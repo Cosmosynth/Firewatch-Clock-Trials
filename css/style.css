@@ -449,6 +449,7 @@ html.fw-visited .welcome-overlay {
     width: 100vw;
     height: 100vh;
     height: 100dvh;
+    box-sizing: border-box;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -1942,6 +1943,123 @@ body.panel-open .running-timers {
 }
 
 /* ================================================================
+   BOTTOM-RIGHT CONTROLS (Fullscreen + 12/24h toggle)
+   ================================================================ */
+.bottom-right-controls {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    z-index: 10;
+}
+
+/* ---- Fullscreen Button ---- */
+.fullscreen-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 1px solid var(--widget-border);
+    border-radius: 10px;
+    background: var(--widget-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease, transform 0.2s ease;
+    padding: 0;
+}
+
+.fullscreen-btn:hover {
+    color: var(--accent-hover);
+    border-color: var(--accent);
+    background: var(--btn-hover-bg);
+    transform: translateY(-1px);
+}
+
+.fullscreen-btn:active {
+    transform: translateY(0) scale(0.95);
+}
+
+.fullscreen-btn svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---- 12/24 HOUR TOGGLE ---- */
+.clock-format-toggle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 3px;
+    background: var(--widget-bg);
+    border: 1px solid var(--widget-border);
+    border-radius: 10px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: background var(--transition-theme), border-color var(--transition-theme);
+    overflow: hidden;
+}
+
+.format-label {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.4rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: color 0.3s ease;
+    user-select: none;
+}
+
+.format-label.active {
+    color: var(--text-primary);
+}
+
+.format-label:hover:not(.active) {
+    color: var(--text-primary);
+}
+
+.format-slider {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 2.4rem;
+    height: 2rem;
+    background: var(--accent);
+    border-radius: 8px;
+    z-index: 1;
+    opacity: 0.2;
+    box-shadow: 0 0 12px var(--accent);
+    transition: transform 0.35s cubic-bezier(.4, 0, .2, 1),
+        background var(--transition-theme),
+        box-shadow var(--transition-theme),
+        opacity var(--transition-theme);
+}
+
+.format-slider.right {
+    transform: translateX(100%);
+}
+
+/* ================================================================
    RESPONSIVENESS
    ================================================================ */
 
@@ -2292,121 +2410,11 @@ body.panel-open .running-timers {
     }
 }
 
-/* ================================================================
-   BOTTOM-RIGHT CONTROLS (Fullscreen + 12/24h toggle)
-   ================================================================ */
-.bottom-right-controls {
-    position: fixed;
-    bottom: 2rem;
-    right: 2rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    z-index: 10;
-}
-
-/* ---- Fullscreen Button ---- */
-.fullscreen-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.4rem;
-    height: 2.4rem;
-    border: 1px solid var(--widget-border);
-    border-radius: 10px;
-    background: var(--widget-bg);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    color: var(--text-secondary);
-    cursor: pointer;
-    transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease, transform 0.2s ease;
-    padding: 0;
-}
-
-.fullscreen-btn:hover {
-    color: var(--accent-hover);
-    border-color: var(--accent);
-    background: var(--btn-hover-bg);
-    transform: translateY(-1px);
-}
-
-.fullscreen-btn:active {
-    transform: translateY(0) scale(0.95);
-}
-
-.fullscreen-btn svg {
-    width: 1rem;
-    height: 1rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-/* ---- 12/24 HOUR TOGGLE ---- */
-.clock-format-toggle {
-    position: relative;
-    display: flex;
-    align-items: center;
-    padding: 3px;
-    background: var(--widget-bg);
-    border: 1px solid var(--widget-border);
-    border-radius: 10px;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    transition: background var(--transition-theme), border-color var(--transition-theme);
-    overflow: hidden;
-}
-
-.format-label {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.4rem;
-    height: 2rem;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    font-family: var(--font-display);
-    font-size: 0.8rem;
-    letter-spacing: 0.05em;
-    color: var(--text-secondary);
-    border-radius: 8px;
-    cursor: pointer;
-    transition: color 0.3s ease;
-    user-select: none;
-}
-
-.format-label.active {
-    color: var(--text-primary);
-}
-
-.format-label:hover:not(.active) {
-    color: var(--text-primary);
-}
-
-.format-slider {
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 2.4rem;
-    height: 2rem;
-    background: var(--accent);
-    border-radius: 8px;
-    z-index: 1;
-    opacity: 0.2;
-    box-shadow: 0 0 12px var(--accent);
-    transition: transform 0.35s cubic-bezier(.4, 0, .2, 1),
-        background var(--transition-theme),
-        box-shadow var(--transition-theme),
-        opacity var(--transition-theme);
-}
-
-.format-slider.right {
-    transform: translateX(100%);
+/* Short landscape screens: keep the bottom-left clock clear of the toolbar. */
+@media (max-height: 500px) {
+    .dashboard[data-clock-pos="bottom-left"] {
+        padding-bottom: 6.5rem;
+    }
 }
 
 /* ================================================================
