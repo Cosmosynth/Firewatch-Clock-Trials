@@ -616,6 +616,11 @@ html.fw-visited .welcome-overlay {
 .clock-container {
     text-align: center;
     user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    /* Stop the browser claiming a touch drag as a scroll/zoom gesture,
+       which cancels the pointer stream before the clock can move. */
+    touch-action: none;
     cursor: grab;
     transition: transform 0.5s cubic-bezier(.4, 0, .2, 1), opacity 0.5s ease;
 }
