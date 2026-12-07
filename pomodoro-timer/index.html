@@ -131,7 +131,7 @@
                 </nav>
                 <p class="eyebrow">Focus timer</p>
                 <h1>Pomodoro Timer</h1>
-                <p class="lede">A Pomodoro timer for deep work: pick a focus length, take a real break, and let the dashboard keep time even when the tab is in the background.</p>
+                <p class="lede">A straightforward Pomodoro timer. Pick a focus block, take the break, and let it keep time while you are in another tab.</p>
                 <div class="hero-actions">
         <a class="button button-primary" href="../index.html">Start a Pomodoro</a>
         <a class="button button-secondary" href="../guides/pomodoro-technique/index.html">Read the full guide</a>
@@ -144,9 +144,9 @@
             <div class="section-inner split">
                 <div class="prose">
                     <h2>What is the Pomodoro Technique?</h2>
-                    <p>The Pomodoro Technique is a simple way to work with attention instead of against it. You choose one task, set a timer for a short focus block, work until the timer ends, and then take a short break. After a few rounds, you take a longer break.</p>
-                    <p>The method is not magic. Its value comes from making the session small enough to start, and from giving your brain a clear point to stop. The timer does the negotiating so you do not have to.</p>
-                    <p>This dashboard implements the technique without adding a second productivity system on top of it. There are no streaks to protect and no points to collect.</p>
+                    <p>The Pomodoro Technique is a way of breaking work into short blocks. Pick one task, set a timer, work until it rings, then take a short break. After a few rounds, take a longer one.</p>
+                    <p>That is it. The method is not magic. It helps because a 25-minute block is easier to start than an open afternoon, and because the timer decides when you stop instead of your wandering attention.</p>
+                    <p>This dashboard gives you the timer and nothing else. No streaks, no points, no guilt.</p>
                 </div>
                 <aside class="panel">
                     <h3>Default cycle</h3>
@@ -154,7 +154,7 @@
                         <li><strong>25 minutes</strong> of focus</li>
                         <li><strong>5 minutes</strong> of break</li>
                         <li>Repeat four times</li>
-                        <li><strong>15 to 30 minutes</strong> long break</li>
+                        <li><strong>15 to 30 minutes</strong> for a long break</li>
                     </ul>
                     <p>Every length can be changed in the Pomodoro panel.</p>
                 </aside>
@@ -165,32 +165,32 @@
             <div class="section-inner">
                 <div class="section-head">
                     <h2>How this timer works</h2>
-                    <p>Small implementation details that matter when you are actually trying to focus.</p>
+                    <p>A few details that matter when you are relying on it.</p>
                 </div>
                 <div class="card-grid">
                     <article class="card">
                         <h3>Timestamp-based</h3>
-                        <p>The timer stores the moment the session started. It stays accurate when the tab is in the background or the screen locks.</p>
+                        <p>The timer remembers when the session started, not just how many seconds are left. It stays accurate if the tab sleeps or the screen locks.</p>
                     </article>
                     <article class="card">
                         <h3>Custom lengths</h3>
-                        <p>Use the defaults or set your own focus, short break, and long break lengths. The dashboard remembers them.</p>
+                        <p>Keep the defaults or set your own focus, short break, and long break times. The dashboard remembers them.</p>
                     </article>
                     <article class="card">
                         <h3>Four-session cycle</h3>
-                        <p>The timer tracks how many focus sessions you have completed and when a long break is due.</p>
+                        <p>It counts completed focus sessions and tells you when a long break is due.</p>
                     </article>
                     <article class="card">
                         <h3>Optional chime</h3>
-                        <p>Turn on a chime if you want an audible cue when a focus block or break ends.</p>
+                        <p>Turn on a sound if you want a cue at the end of a block. Leave it off if you would rather not.</p>
                     </article>
                     <article class="card">
                         <h3>Survives reloads</h3>
-                        <p>The active session is saved locally. If you reload the page, the timer picks up where it should be.</p>
+                        <p>The active session is saved locally. Reload the page and it picks up where it should be.</p>
                     </article>
                     <article class="card">
                         <h3>Visible while running</h3>
-                        <p>A running timer stays visible above the toolbar, even when the Pomodoro panel is closed.</p>
+                        <p>A running timer stays above the toolbar even when the panel is closed.</p>
                     </article>
                 </div>
             </div>
@@ -200,14 +200,14 @@
             <div class="section-inner prose">
                 <h2>Set up a Pomodoro session</h2>
                 <ol class="steps">
-                    <li><strong>Choose one task.</strong> Write it in the Ranger Log or on paper. Keep the scope small enough to finish in one block.</li>
+                    <li><strong>Pick one task.</strong> Put it in the Ranger Log or on paper. Keep it small enough to finish in one block.</li>
                     <li><strong>Open the Pomodoro panel.</strong> Press <code>P</code> or click the timer icon in the toolbar.</li>
-                    <li><strong>Pick a focus length.</strong> Start with 25 minutes. Use 45 or 90 only if you already know you can hold the task that long.</li>
-                    <li><strong>Start the timer.</strong> Close the panel if you want a cleaner screen. The running time stays visible.</li>
-                    <li><strong>Take the break.</strong> When the timer ends, step away for five minutes. Do not turn the break into another task.</li>
+                    <li><strong>Choose a length.</strong> Start with 25 minutes. Use 45 or 90 if you already know the task holds your attention that long.</li>
+                    <li><strong>Start it.</strong> Close the panel if you want a cleaner screen; the running time stays visible.</li>
+                    <li><strong>Take the break.</strong> Five minutes, away from the desk. Do not turn it into another task.</li>
                 </ol>
                 <div class="callout">
-                    <p><strong>If you get distracted:</strong> write down the interruption and return to the task. Do not restart the whole session unless the interruption genuinely ended the block.</p>
+                    <p><strong>If you get distracted:</strong> write down what pulled you away and go back. You do not need to restart unless the block is genuinely over.</p>
                 </div>
             </div>
         </section>
@@ -215,7 +215,7 @@
         <section class="section section--alt">
             <div class="section-inner prose">
                 <h2>Pick a focus length</h2>
-                <p>There is nothing sacred about 25 minutes. The right length is the one that lets you start and still leaves you with enough attention to finish well.</p>
+                <p>Twenty-five minutes is a default, not a rule. The right length is the one that gets you started and leaves you enough attention to finish properly.</p>
                 <div class="table-wrap">
                     <table>
                         <thead>
@@ -224,11 +224,11 @@
                         <tbody>
                             <tr><td>25 minutes</td><td>5 minutes</td><td>Starting a task, reading, review, admin work</td></tr>
                             <tr><td>45 minutes</td><td>10 minutes</td><td>Problem sets, coding, focused writing</td></tr>
-                            <tr><td>90 minutes</td><td>20 minutes</td><td>Deep writing, long analysis, a single hard problem</td></tr>
+                            <tr><td>90 minutes</td><td>20 minutes</td><td>Deep writing, long analysis, one hard problem</td></tr>
                         </tbody>
                     </table>
                 </div>
-                <p>If you are new to the technique, start with 25 minutes for a week. A shorter block is easier to repeat, and repetition matters more than the perfect length.</p>
+                <p>If you are new to this, use 25 minutes for a week before changing anything. Repetition will teach you more than fine-tuning.</p>
             </div>
         </section>
 
@@ -236,11 +236,11 @@
             <div class="section-inner prose">
                 <h2>Common Pomodoro mistakes</h2>
                 <ul>
-                    <li><strong>Using the break to scroll.</strong> A social feed is not a break. Stand up, look away, drink water, or walk for a few minutes.</li>
-                    <li><strong>Choosing a task that is too large.</strong> "Study chemistry" is a project. "Review chapter 4 notes" is a session.</li>
-                    <li><strong>Restarting after every interruption.</strong> Note the interruption and continue. Restarting turns a small distraction into a lost block.</li>
-                    <li><strong>Chasing a perfect streak.</strong> The technique is a tool, not a scoreboard. Missing a session is not a failure.</li>
-                    <li><strong>Ignoring the timer.</strong> If you consistently work past the end, your focus length is probably too short or the task is too vague.</li>
+                    <li><strong>Using the break to scroll.</strong> A feed is not a break. Stand up, look away, drink some water.</li>
+                    <li><strong>Making the task too big.</strong> "Study chemistry" is a project. "Review chapter 4 notes" is a session.</li>
+                    <li><strong>Restarting after every interruption.</strong> Note it and carry on. Restarting turns a two-minute distraction into a lost block.</li>
+                    <li><strong>Chasing a perfect streak.</strong> The technique is a tool, not a scoreboard.</li>
+                    <li><strong>Ignoring the timer.</strong> If you keep working past the end, the block is probably too short or the task is too vague.</li>
                 </ul>
                 <p>For a step-by-step walkthrough, read <a href="../guides/pomodoro-technique/index.html">how to use the Pomodoro Technique</a>.</p>
             </div>
@@ -251,7 +251,7 @@
                 <div class="cta-band">
                     <div>
                         <h2>Start a focus block</h2>
-                        <p>Open the dashboard and press <strong>P</strong>. One task, one timer, one break.</p>
+                        <p>Press <strong>P</strong>, pick a task, and give it 25 minutes.</p>
                     </div>
                     <a class="button button-primary" href="../index.html">Open the dashboard</a>
                 </div>
@@ -263,7 +263,7 @@
         <div class="footer-inner">
             <div class="footer-brand">
                 <p class="footer-title">Firewatch Dashboard</p>
-                <p>A quiet, fan-made focus workspace inspired by Firewatch. Unofficial and non-commercial.</p>
+                <p>A free, fan-made focus workspace inspired by Firewatch. Unofficial and non-commercial.</p>
             </div>
             <nav class="footer-nav" aria-label="Footer navigation">
                 <div>
