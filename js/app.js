@@ -77,7 +77,6 @@ let particleColor = 'rgba(255, 180, 100, 0.6)';
    WELCOME SCREEN
    ============================================================= */
 const welcomeOverlay = document.getElementById('welcome-overlay');
-const welcomeEnter = document.getElementById('welcome-enter');
 const dashboard = document.getElementById('dashboard');
 let welcomeDismissed = false;
 let welcomeTimer = null;
@@ -123,21 +122,13 @@ if (alreadyVisited) {
     if (dashboard) dashboard.inert = true;
 
     welcomeOverlay.addEventListener('click', dismissWelcome);
-    if (welcomeEnter) {
-        welcomeEnter.addEventListener('click', (event) => {
-            event.stopPropagation();
-            dismissWelcome();
-        });
-        requestAnimationFrame(() => welcomeEnter.focus());
-    }
+    requestAnimationFrame(() => welcomeOverlay.focus());
 
     welcomeTimer = window.setTimeout(dismissWelcome, 4500);
 
     document.addEventListener('keydown', (event) => {
         if (!welcomeIsVisible()) return;
         if (event.key === 'Tab') return;
-        // Let Enter/Space on the button follow its normal click path.
-        if (event.target === welcomeEnter && (event.key === 'Enter' || event.key === ' ')) return;
         event.stopPropagation();
         event.preventDefault();
         dismissWelcome();

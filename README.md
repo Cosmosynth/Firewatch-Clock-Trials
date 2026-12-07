@@ -35,7 +35,7 @@ This is an unofficial tribute. It is not affiliated with Campo Santo or Valve, a
 
 | Area | What it does |
 | --- | --- |
-| **Clock** | Live time, optional seconds, full date, 12/24-hour format, a matching browser-tab title, three preset positions, and free dragging with double-click reset. |
+| **Clock** | Live time, optional seconds, full date, 12/24-hour format, a matching browser-tab title, three presets (center, top, bottom-left), and free dragging with double-click reset. |
 | **Pomodoro** | Timestamp-based focus and break sessions that stay accurate in background tabs. Custom lengths, four-session cycle, long breaks, and an optional chime. |
 | **Stopwatch** | Millisecond precision with lap history. |
 | **Home status** | Running Pomodoro and stopwatch times stay visible above the toolbar. |
@@ -45,7 +45,18 @@ This is an unofficial tribute. It is not affiliated with Campo Santo or Valve, a
 | **Settings** | One native dialog for background, theme, dimmer, fireflies, clock format, position, music mode, and data export or import. |
 | **Themes** | Fifteen Firewatch-inspired backgrounds, from sunset to pencil sketch. |
 | **Persistence** | Theme, background mode, scene time, clock position, format, volume, timer state, music mode, and the Ranger Log survive a reload. |
+| **Responsive** | The clock and corner controls reflow for phones, tablets, and short landscape screens without covering the toolbar. |
 | **Accessibility** | Keyboard shortcuts, visible focus rings, native dialog focus management, inert hidden panels, labelled controls, and reduced-motion support. |
+
+The title card is deliberately brief. It fades out on any click, any key press, or
+after a few seconds, and stays dismissed for the rest of the browser session.
+
+## Screenshots
+
+<p align="center">
+  <img src="screenshots/desktop-wide.webp" alt="Firewatch Dashboard on a desktop screen" width="72%" />
+  <img src="screenshots/mobile-narrow.webp" alt="Firewatch Dashboard on a narrow screen" width="24%" />
+</p>
 
 ## Themes
 
@@ -131,7 +142,7 @@ There are no accounts and no server-side storage. Progress is saved in your brow
 The dashboard reads the old `fw.settings.v1` key once and writes the migrated
 values to `fw.settings.v2`. Settings → Data can export a JSON backup, import one,
 reset settings, or clear everything. Clearing site data resets the dashboard. The
-welcome screen uses `sessionStorage` only to avoid showing itself twice in one
+title card uses `sessionStorage` only to avoid showing itself twice in one
 session. The hosted deployment also uses Vercel's aggregate page-view analytics;
 it does not create accounts or store your checklist, timer, or audio settings.
 
@@ -149,6 +160,7 @@ it does not create accounts or store your checklist, timer, or audio settings.
 │   ├── scene.js        96-frame scene selection, shared with the tests
 │   └── format.js       Clock, timer, and track-time formatting helpers
 ├── tests/              Node test runner coverage for settings, scene, and format logic
+├── screenshots/        Desktop and narrow PWA screenshots
 ├── manifest.json       PWA metadata, screenshots, and shortcuts
 ├── vercel.json         Cache and security headers
 ├── icon/               App icons, including a maskable variant
