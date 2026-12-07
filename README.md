@@ -58,6 +58,19 @@ after a few seconds, and stays dismissed for the rest of the browser session.
   <img src="screenshots/mobile-narrow.webp" alt="Firewatch Dashboard on a narrow screen" width="24%" />
 </p>
 
+## Content pages
+
+The repository also includes lightweight static pages for people who want more detail before opening the dashboard:
+
+- `about/` — project notes, privacy, attribution, and FAQ
+- `firewatch-dashboard/` — feature tour
+- `study-dashboard/` — study setup and session flow
+- `pomodoro-timer/` — timer details and focus lengths
+- `study-clock/` — clock formats, positions, and time awareness
+- `guides/` — practical guides for the Pomodoro Technique, daily routines, and focus environments
+
+These pages share `css/pages.css` and use relative links, so they work when opened from disk as well as on Vercel.
+
 ## Themes
 
 <p align="center">
@@ -151,8 +164,15 @@ it does not create accounts or store your checklist, timer, or audio settings.
 ```text
 .
 ├── index.html          Markup, metadata, Settings and About dialogs
+├── about/              Project notes, privacy, attribution, and FAQ
+├── firewatch-dashboard/ Feature tour
+├── study-dashboard/    Study setup and session flow
+├── pomodoro-timer/     Timer details and focus lengths
+├── study-clock/        Clock formats, positions, and time awareness
+├── guides/             Pomodoro, study routine, and focus environment guides
 ├── css/
-│   └── style.css       Themes, layout, panels, background stack, responsive styles
+│   ├── style.css       Themes, layout, panels, background stack, responsive styles
+│   └── pages.css       Standalone styles for the content pages
 ├── js/
 │   ├── app.js          Clock, background, timers, Ranger Log, audio, Settings
 │   ├── boot.js         Pre-paint theme and background preferences
@@ -162,6 +182,8 @@ it does not create accounts or store your checklist, timer, or audio settings.
 ├── tests/              Node test runner coverage for settings, scene, and format logic
 ├── screenshots/        Desktop and narrow PWA screenshots
 ├── manifest.json       PWA metadata, screenshots, and shortcuts
+├── sitemap.xml         Homepage and content-page URLs
+├── robots.txt          Crawl rules and sitemap reference
 ├── vercel.json         Cache and security headers
 ├── icon/               App icons, including a maskable variant
 ├── scene/lake/         96 optimized lake frames (HHMM.webp)

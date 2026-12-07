@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pomodoro Timer — Focus Sessions That Stay Accurate</title>
+    <meta name="description" content="A free Pomodoro timer with custom focus and break lengths, a four-session cycle, background-tab accuracy, and an optional chime." />
+    <meta name="author" content="Hasya" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#E8734A" />
+    <meta name="color-scheme" content="light" />
+    <link rel="canonical" href="https://firewatch-outpost.vercel.app/pomodoro-timer" />
+    <link rel="icon" type="image/png" href="../icon/firewatch_icon.png" />
+    <link rel="apple-touch-icon" href="../icon/firewatch_icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Firewatch Dashboard" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Pomodoro Timer — Focus Sessions That Stay Accurate" />
+    <meta property="og:description" content="A free Pomodoro timer with custom focus and break lengths, a four-session cycle, background-tab accuracy, and an optional chime." />
+    <meta property="og:url" content="https://firewatch-outpost.vercel.app/pomodoro-timer" />
+    <meta property="og:image" content="https://firewatch-outpost.vercel.app/wallpapers/og-cover.webp" />
+    <meta property="og:image:type" content="image/webp" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Firewatch Dashboard over a sunset lookout tower" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Pomodoro Timer — Focus Sessions That Stay Accurate" />
+    <meta name="twitter:description" content="A free Pomodoro timer with custom focus and break lengths, a four-session cycle, background-tab accuracy, and an optional chime." />
+    <meta name="twitter:image" content="https://firewatch-outpost.vercel.app/wallpapers/og-cover.webp" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../css/pages.css" />
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://firewatch-outpost.vercel.app/#website",
+      "url": "https://firewatch-outpost.vercel.app/",
+      "name": "Firewatch Dashboard",
+      "description": "A fan-made Firewatch-inspired focus dashboard with a live clock, Pomodoro timer, stopwatch, Ranger Log, and the original soundtrack.",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://firewatch-outpost.vercel.app/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://firewatch-outpost.vercel.app/#person",
+      "name": "Hasya",
+      "url": "https://github.com/Cosmosynth",
+      "sameAs": [
+        "https://github.com/Cosmosynth"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://firewatch-outpost.vercel.app/pomodoro-timer#webpage",
+      "url": "https://firewatch-outpost.vercel.app/pomodoro-timer",
+      "name": "Pomodoro Timer",
+      "description": "A free Pomodoro timer with custom focus and break lengths, a four-session cycle, and background-tab accuracy.",
+      "isPartOf": {
+        "@id": "https://firewatch-outpost.vercel.app/#website"
+      },
+      "inLanguage": "en",
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://firewatch-outpost.vercel.app/wallpapers/og-cover.webp"
+      },
+      "breadcrumb": {
+        "@id": "https://firewatch-outpost.vercel.app/pomodoro-timer#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://firewatch-outpost.vercel.app/pomodoro-timer#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://firewatch-outpost.vercel.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Pomodoro timer",
+          "item": "https://firewatch-outpost.vercel.app/pomodoro-timer"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="../index.html" aria-label="Firewatch Dashboard home">
+                <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                    <path d="M16 2 18.5 12 16 10.5 13.5 12 16 2Z" fill="currentColor" />
+                    <rect x="14" y="12" width="4" height="12" rx="1" fill="currentColor" />
+                    <rect x="12" y="18" width="8" height="5" rx="1" fill="currentColor" />
+                    <path d="M16 24 11 30h10L16 24Z" fill="currentColor" />
+                </svg>
+                <span class="brand-name">Firewatch Dashboard</span>
+            </a>
+            <nav class="site-nav" aria-label="Main navigation">
+        <a href="../index.html">Dashboard</a>
+        <a href="../study-dashboard/index.html">Study dashboard</a>
+        <a href="../pomodoro-timer/index.html" aria-current="page">Pomodoro</a>
+        <a href="../study-clock/index.html">Study clock</a>
+        <a href="../guides/index.html">Guides</a>
+        <a href="../about/index.html">About</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="hero">
+            <div class="hero-inner">
+                <nav class="breadcrumbs" aria-label="Breadcrumb">
+                    <ol><li><a href="../index.html">Home</a></li><li aria-current="page">Pomodoro timer</li></ol>
+                </nav>
+                <p class="eyebrow">Focus timer</p>
+                <h1>Pomodoro Timer</h1>
+                <p class="lede">A Pomodoro timer for deep work: pick a focus length, take a real break, and let the dashboard keep time even when the tab is in the background.</p>
+                <div class="hero-actions">
+        <a class="button button-primary" href="../index.html">Start a Pomodoro</a>
+        <a class="button button-secondary" href="../guides/pomodoro-technique/index.html">Read the full guide</a>
+                </div>
+                <p class="hero-note">Fan-made and free. No account needed.</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-inner split">
+                <div class="prose">
+                    <h2>What is the Pomodoro Technique?</h2>
+                    <p>The Pomodoro Technique is a simple way to work with attention instead of against it. You choose one task, set a timer for a short focus block, work until the timer ends, and then take a short break. After a few rounds, you take a longer break.</p>
+                    <p>The method is not magic. Its value comes from making the session small enough to start, and from giving your brain a clear point to stop. The timer does the negotiating so you do not have to.</p>
+                    <p>This dashboard implements the technique without adding a second productivity system on top of it. There are no streaks to protect and no points to collect.</p>
+                </div>
+                <aside class="panel">
+                    <h3>Default cycle</h3>
+                    <ul>
+                        <li><strong>25 minutes</strong> of focus</li>
+                        <li><strong>5 minutes</strong> of break</li>
+                        <li>Repeat four times</li>
+                        <li><strong>15 to 30 minutes</strong> long break</li>
+                    </ul>
+                    <p>Every length can be changed in the Pomodoro panel.</p>
+                </aside>
+            </div>
+        </section>
+
+        <section class="section section--alt">
+            <div class="section-inner">
+                <div class="section-head">
+                    <h2>How this timer works</h2>
+                    <p>Small implementation details that matter when you are actually trying to focus.</p>
+                </div>
+                <div class="card-grid">
+                    <article class="card">
+                        <h3>Timestamp-based</h3>
+                        <p>The timer stores the moment the session started. It stays accurate when the tab is in the background or the screen locks.</p>
+                    </article>
+                    <article class="card">
+                        <h3>Custom lengths</h3>
+                        <p>Use the defaults or set your own focus, short break, and long break lengths. The dashboard remembers them.</p>
+                    </article>
+                    <article class="card">
+                        <h3>Four-session cycle</h3>
+                        <p>The timer tracks how many focus sessions you have completed and when a long break is due.</p>
+                    </article>
+                    <article class="card">
+                        <h3>Optional chime</h3>
+                        <p>Turn on a chime if you want an audible cue when a focus block or break ends.</p>
+                    </article>
+                    <article class="card">
+                        <h3>Survives reloads</h3>
+                        <p>The active session is saved locally. If you reload the page, the timer picks up where it should be.</p>
+                    </article>
+                    <article class="card">
+                        <h3>Visible while running</h3>
+                        <p>A running timer stays visible above the toolbar, even when the Pomodoro panel is closed.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-inner prose">
+                <h2>Set up a Pomodoro session</h2>
+                <ol class="steps">
+                    <li><strong>Choose one task.</strong> Write it in the Ranger Log or on paper. Keep the scope small enough to finish in one block.</li>
+                    <li><strong>Open the Pomodoro panel.</strong> Press <code>P</code> or click the timer icon in the toolbar.</li>
+                    <li><strong>Pick a focus length.</strong> Start with 25 minutes. Use 45 or 90 only if you already know you can hold the task that long.</li>
+                    <li><strong>Start the timer.</strong> Close the panel if you want a cleaner screen. The running time stays visible.</li>
+                    <li><strong>Take the break.</strong> When the timer ends, step away for five minutes. Do not turn the break into another task.</li>
+                </ol>
+                <div class="callout">
+                    <p><strong>If you get distracted:</strong> write down the interruption and return to the task. Do not restart the whole session unless the interruption genuinely ended the block.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section section--alt">
+            <div class="section-inner prose">
+                <h2>Pick a focus length</h2>
+                <p>There is nothing sacred about 25 minutes. The right length is the one that lets you start and still leaves you with enough attention to finish well.</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Focus</th><th>Break</th><th>Best for</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>25 minutes</td><td>5 minutes</td><td>Starting a task, reading, review, admin work</td></tr>
+                            <tr><td>45 minutes</td><td>10 minutes</td><td>Problem sets, coding, focused writing</td></tr>
+                            <tr><td>90 minutes</td><td>20 minutes</td><td>Deep writing, long analysis, a single hard problem</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>If you are new to the technique, start with 25 minutes for a week. A shorter block is easier to repeat, and repetition matters more than the perfect length.</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-inner prose">
+                <h2>Common Pomodoro mistakes</h2>
+                <ul>
+                    <li><strong>Using the break to scroll.</strong> A social feed is not a break. Stand up, look away, drink water, or walk for a few minutes.</li>
+                    <li><strong>Choosing a task that is too large.</strong> "Study chemistry" is a project. "Review chapter 4 notes" is a session.</li>
+                    <li><strong>Restarting after every interruption.</strong> Note the interruption and continue. Restarting turns a small distraction into a lost block.</li>
+                    <li><strong>Chasing a perfect streak.</strong> The technique is a tool, not a scoreboard. Missing a session is not a failure.</li>
+                    <li><strong>Ignoring the timer.</strong> If you consistently work past the end, your focus length is probably too short or the task is too vague.</li>
+                </ul>
+                <p>For a step-by-step walkthrough, read <a href="../guides/pomodoro-technique/index.html">how to use the Pomodoro Technique</a>.</p>
+            </div>
+        </section>
+
+        <section class="section section--forest">
+            <div class="section-inner">
+                <div class="cta-band">
+                    <div>
+                        <h2>Start a focus block</h2>
+                        <p>Open the dashboard and press <strong>P</strong>. One task, one timer, one break.</p>
+                    </div>
+                    <a class="button button-primary" href="../index.html">Open the dashboard</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <p class="footer-title">Firewatch Dashboard</p>
+                <p>A quiet, fan-made focus workspace inspired by Firewatch. Unofficial and non-commercial.</p>
+            </div>
+            <nav class="footer-nav" aria-label="Footer navigation">
+                <div>
+                    <p class="footer-heading">Explore</p>
+                    <a href="../study-dashboard/index.html">Study dashboard</a>
+                    <a href="../pomodoro-timer/index.html">Pomodoro timer</a>
+                    <a href="../study-clock/index.html">Study clock</a>
+                    <a href="../firewatch-dashboard/index.html">Firewatch Dashboard</a>
+                </div>
+                <div>
+                    <p class="footer-heading">Learn</p>
+                    <a href="../guides/index.html">Guides</a>
+                    <a href="../guides/pomodoro-technique/index.html">Pomodoro technique</a>
+                    <a href="../guides/study-routine/index.html">Study routine</a>
+                    <a href="../guides/focus-environment/index.html">Focus environment</a>
+                </div>
+                <div>
+                    <p class="footer-heading">Project</p>
+                    <a href="../about/index.html">About and FAQ</a>
+                    <a href="../index.html">Open the dashboard</a>
+                    <a href="https://github.com/Cosmosynth/Firewatch-Clock-Trials" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    <a href="https://github.com/Cosmosynth/Firewatch-Clock-Trials/issues" target="_blank" rel="noopener noreferrer">Report an issue</a>
+                </div>
+            </nav>
+        </div>
+        <div class="footer-bottom">
+            <p>Fan-made. No ads. No revenue. Firewatch and its artwork belong to Campo Santo and Valve.</p>
+            <p>&copy; <span id="year">2026</span> Hasya</p>
+        </div>
+    </footer>
+
+    <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

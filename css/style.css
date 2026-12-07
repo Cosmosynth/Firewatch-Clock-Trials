@@ -3017,6 +3017,16 @@ body.settings-open {
     color: var(--text-secondary);
 }
 
+.info-modal p a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.info-modal p a:hover {
+    color: var(--accent-hover);
+}
+
 .info-modal strong {
     color: var(--text-primary);
     font-weight: 600;
@@ -3146,6 +3156,31 @@ body.settings-open {
     text-align: center;
     color: #fff;
     background: #1a1a2e;
+}
+
+.noscript-message ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.1rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.noscript-message h2 {
+    margin: 0 0 0.5rem;
+    font-size: 2rem;
+    line-height: 1.1;
+}
+
+.noscript-message a {
+    color: #ffb386;
+    text-underline-offset: 3px;
+}
+
+.noscript-message a:hover {
+    color: #fff;
 }
 
 :focus-visible {

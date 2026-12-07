@@ -55,87 +55,98 @@
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Firewatch Dashboard",
-        "alternateName": ["Firewatch Study Pomodoro", "Firewatch Study Clock", "Firewatch Study Timer", "Firewatch OST Player"],
-        "description": "A fan-made Firewatch-inspired focus dashboard with a live clock, Pomodoro timer, stopwatch, Ranger Log, and the original soundtrack.",
-        "applicationCategory": "ProductivityApplication",
-        "operatingSystem": "Any",
-        "browserRequirements": "Requires a modern web browser with JavaScript enabled",
-        "softwareVersion": "2.1",
-        "codeRepository": "https://github.com/Cosmosynth/Firewatch-Clock-Trials",
-        "sameAs": [
-            "https://github.com/Cosmosynth/Firewatch-Clock-Trials",
-            "https://firewatch-outpost.vercel.app/"
-        ],
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "author": {
-            "@type": "Person",
-            "name": "Hasya"
-        },
-        "screenshot": "https://firewatch-outpost.vercel.app/wallpapers/sunset-bg.jpg",
-        "featureList": [
-            "Study Pomodoro Timer",
-            "Study Clock with 12/24 hour modes",
-            "Study Timer / Stopwatch",
-            "Full Firewatch OST Player",
-            "Dynamic Firewatch Themes",
-            "Ambient Particle Effects"
-        ],
-        "keywords": "dashboard, study pomodoro, study clock, study timer, firewatch, firewatch dashboard, firewatch pomodoro, firewatch OST, campo santo, aesthetic dashboard, ambient productivity",
-        "about": {
-            "@type": "VideoGame",
-            "name": "Firewatch",
-            "creator": {
-                "@type": "Organization",
-                "name": "Campo Santo"
-            },
-            "genre": "Adventure"
-        }
-    }
-    </script>
-
-    <!-- ====== ADDITIONAL STRUCTURED DATA — FAQ (boosts rich snippets) ====== -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
+        "@graph": [
             {
-                "@type": "Question",
-                "name": "What is the Firewatch Dashboard?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Firewatch Dashboard is a fan-made productivity dashboard inspired by the Firewatch game. It combines a study Pomodoro, a live clock, a stopwatch, a Ranger Log, and an OST player in one calm interface."
+                "@type": "WebSite",
+                "@id": "https://firewatch-outpost.vercel.app/#website",
+                "url": "https://firewatch-outpost.vercel.app/",
+                "name": "Firewatch Dashboard",
+                "description": "A fan-made Firewatch-inspired focus dashboard with a live clock, Pomodoro timer, stopwatch, Ranger Log, and the original soundtrack.",
+                "inLanguage": "en",
+                "publisher": {
+                    "@id": "https://firewatch-outpost.vercel.app/#person"
                 }
             },
             {
-                "@type": "Question",
-                "name": "How do I use the Firewatch Study Pomodoro?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "The Firewatch Study Pomodoro is built for deep focus. Simply select your focus duration (like 25 or 45 minutes), start the timer, and let the ambient Firewatch soundtrack help you stay in the zone."
+                "@type": "Person",
+                "@id": "https://firewatch-outpost.vercel.app/#person",
+                "name": "Hasya",
+                "url": "https://github.com/Cosmosynth"
+            },
+            {
+                "@type": "SoftwareApplication",
+                "@id": "https://firewatch-outpost.vercel.app/#app",
+                "name": "Firewatch Dashboard",
+                "alternateName": [
+                    "Firewatch Study Pomodoro",
+                    "Firewatch Study Clock",
+                    "Firewatch Study Timer",
+                    "Firewatch OST Player"
+                ],
+                "url": "https://firewatch-outpost.vercel.app/",
+                "description": "A fan-made Firewatch-inspired focus dashboard with a live clock, Pomodoro timer, stopwatch, Ranger Log, and the original soundtrack.",
+                "applicationCategory": "ProductivityApplication",
+                "operatingSystem": "Any",
+                "browserRequirements": "Requires a modern web browser with JavaScript enabled",
+                "softwareVersion": "2.1",
+                "isAccessibleForFree": true,
+                "codeRepository": "https://github.com/Cosmosynth/Firewatch-Clock-Trials",
+                "sameAs": [
+                    "https://github.com/Cosmosynth/Firewatch-Clock-Trials",
+                    "https://firewatch-outpost.vercel.app/"
+                ],
+                "offers": {
+                    "@type": "Offer",
+                    "price": "0",
+                    "priceCurrency": "USD"
+                },
+                "author": {
+                    "@id": "https://firewatch-outpost.vercel.app/#person"
+                },
+                "image": "https://firewatch-outpost.vercel.app/screenshots/desktop-wide.webp",
+                "screenshot": "https://firewatch-outpost.vercel.app/screenshots/desktop-wide.webp",
+                "featureList": [
+                    "Study Pomodoro Timer",
+                    "Study Clock with 12/24 hour modes",
+                    "Study Timer / Stopwatch",
+                    "Full Firewatch OST Player",
+                    "Dynamic Firewatch Themes",
+                    "Ambient Particle Effects"
+                ],
+                "about": {
+                    "@type": "VideoGame",
+                    "name": "Firewatch",
+                    "creator": {
+                        "@type": "Organization",
+                        "name": "Campo Santo"
+                    },
+                    "genre": "Adventure"
+                },
+                "isPartOf": {
+                    "@id": "https://firewatch-outpost.vercel.app/#website"
                 }
             },
             {
-                "@type": "Question",
-                "name": "Is this the official Firewatch Study Clock?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "No. This is an unofficial fan tribute, not a Campo Santo or Valve product. It is designed to capture the atmosphere of the Shoshone National Forest without pretending to be official."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Does the Firewatch Study Timer save my progress?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Your settings, clock position, Ranger Log, and active Pomodoro session are saved locally in your browser so you can pick up where you left off."
-                }
+                "@type": "WebPage",
+                "@id": "https://firewatch-outpost.vercel.app/#webpage",
+                "url": "https://firewatch-outpost.vercel.app/",
+                "name": "Firewatch Dashboard — Fan-Made Study Clock, Pomodoro & Ranger Log",
+                "description": "A fan-made Firewatch-inspired study dashboard with a live clock, Pomodoro timer, stopwatch, Ranger Log, and the original soundtrack.",
+                "isPartOf": {
+                    "@id": "https://firewatch-outpost.vercel.app/#website"
+                },
+                "about": {
+                    "@id": "https://firewatch-outpost.vercel.app/#app"
+                },
+                "mainEntity": {
+                    "@id": "https://firewatch-outpost.vercel.app/#app"
+                },
+                "primaryImageOfPage": {
+                    "@type": "ImageObject",
+                    "url": "https://firewatch-outpost.vercel.app/wallpapers/og-cover.webp"
+                },
+                "dateModified": "2026-12-07",
+                "inLanguage": "en"
             }
         ]
     }
@@ -702,6 +713,11 @@
             </p>
 
             <div class="info-links">
+                <a href="about/index.html">About this project</a>
+                <a href="study-dashboard/index.html">Study dashboard</a>
+                <a href="pomodoro-timer/index.html">Pomodoro timer</a>
+                <a href="study-clock/index.html">Study clock</a>
+                <a href="guides/index.html">Guides</a>
                 <a href="https://github.com/Cosmosynth/Firewatch-Clock-Trials" target="_blank"
                     rel="noopener noreferrer">GitHub repository</a>
                 <a href="https://github.com/Cosmosynth/Firewatch-Clock-Trials/issues" target="_blank"
@@ -736,6 +752,8 @@
             </p>
 
             <h3>Questions</h3>
+            <p>Short answers are below. The <a href="about/index.html">About page</a> has the longer version,
+                including privacy and music attribution.</p>
             <details class="info-faq">
                 <summary>What is the Firewatch Dashboard?</summary>
                 <p>A fan-made productivity dashboard inspired by Firewatch. It combines a study Pomodoro, a live
@@ -789,11 +807,20 @@
     <!-- ====== NOSCRIPT FALLBACK ====== -->
     <noscript>
         <div class="noscript-message">
-            <h1>Firewatch Dashboard</h1>
+            <h2>Firewatch Dashboard</h2>
             <p>A free, Firewatch-inspired productivity dashboard with a live clock, Pomodoro timer, stopwatch, and
                 Firewatch OST player.</p>
             <p>Please enable JavaScript to experience the full Firewatch Dashboard.</p>
             <p>Inspired by Firewatch by Campo Santo. Features Firewatch sunset, night, and evening themes.</p>
+            <p>Learn more:</p>
+            <ul>
+                <li><a href="about/index.html">About the project and FAQ</a></li>
+                <li><a href="study-dashboard/index.html">Study dashboard</a></li>
+                <li><a href="pomodoro-timer/index.html">Pomodoro timer</a></li>
+                <li><a href="study-clock/index.html">Study clock</a></li>
+                <li><a href="firewatch-dashboard/index.html">Firewatch Dashboard features</a></li>
+                <li><a href="guides/index.html">Study guides</a></li>
+            </ul>
         </div>
     </noscript>
 

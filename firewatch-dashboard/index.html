@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Firewatch Dashboard — A Fan-Made Focus Workspace</title>
+    <meta name="description" content="A fan-made Firewatch dashboard with a live clock, Pomodoro timer, stopwatch, Ranger Log, ambient soundtrack, and themeable backgrounds. Free and account-free." />
+    <meta name="author" content="Hasya" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#E8734A" />
+    <meta name="color-scheme" content="light" />
+    <link rel="canonical" href="https://firewatch-outpost.vercel.app/firewatch-dashboard" />
+    <link rel="icon" type="image/png" href="../icon/firewatch_icon.png" />
+    <link rel="apple-touch-icon" href="../icon/firewatch_icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Firewatch Dashboard" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Firewatch Dashboard — A Fan-Made Focus Workspace" />
+    <meta property="og:description" content="A fan-made Firewatch dashboard with a live clock, Pomodoro timer, stopwatch, Ranger Log, ambient soundtrack, and themeable backgrounds. Free and account-free." />
+    <meta property="og:url" content="https://firewatch-outpost.vercel.app/firewatch-dashboard" />
+    <meta property="og:image" content="https://firewatch-outpost.vercel.app/wallpapers/og-cover.webp" />
+    <meta property="og:image:type" content="image/webp" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Firewatch Dashboard over a sunset lookout tower" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Firewatch Dashboard — A Fan-Made Focus Workspace" />
+    <meta name="twitter:description" content="A fan-made Firewatch dashboard with a live clock, Pomodoro timer, stopwatch, Ranger Log, ambient soundtrack, and themeable backgrounds. Free and account-free." />
+    <meta name="twitter:image" content="https://firewatch-outpost.vercel.app/wallpapers/og-cover.webp" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../css/pages.css" />
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://firewatch-outpost.vercel.app/#website",
+      "url": "https://firewatch-outpost.vercel.app/",
+      "name": "Firewatch Dashboard",
+      "description": "A fan-made Firewatch-inspired focus dashboard with a live clock, Pomodoro timer, stopwatch, Ranger Log, and the original soundtrack.",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://firewatch-outpost.vercel.app/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://firewatch-outpost.vercel.app/#person",
+      "name": "Hasya",
+      "url": "https://github.com/Cosmosynth",
+      "sameAs": [
+        "https://github.com/Cosmosynth"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://firewatch-outpost.vercel.app/firewatch-dashboard#webpage",
+      "url": "https://firewatch-outpost.vercel.app/firewatch-dashboard",
+      "name": "Firewatch Dashboard",
+      "description": "A fan-made Firewatch-inspired focus workspace with a clock, Pomodoro timer, stopwatch, task log, and soundtrack.",
+      "isPartOf": {
+        "@id": "https://firewatch-outpost.vercel.app/#website"
+      },
+      "inLanguage": "en",
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://firewatch-outpost.vercel.app/wallpapers/og-cover.webp"
+      },
+      "breadcrumb": {
+        "@id": "https://firewatch-outpost.vercel.app/firewatch-dashboard#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://firewatch-outpost.vercel.app/firewatch-dashboard#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://firewatch-outpost.vercel.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Firewatch Dashboard",
+          "item": "https://firewatch-outpost.vercel.app/firewatch-dashboard"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="../index.html" aria-label="Firewatch Dashboard home">
+                <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                    <path d="M16 2 18.5 12 16 10.5 13.5 12 16 2Z" fill="currentColor" />
+                    <rect x="14" y="12" width="4" height="12" rx="1" fill="currentColor" />
+                    <rect x="12" y="18" width="8" height="5" rx="1" fill="currentColor" />
+                    <path d="M16 24 11 30h10L16 24Z" fill="currentColor" />
+                </svg>
+                <span class="brand-name">Firewatch Dashboard</span>
+            </a>
+            <nav class="site-nav" aria-label="Main navigation">
+        <a href="../index.html" aria-current="page">Dashboard</a>
+        <a href="../study-dashboard/index.html">Study dashboard</a>
+        <a href="../pomodoro-timer/index.html">Pomodoro</a>
+        <a href="../study-clock/index.html">Study clock</a>
+        <a href="../guides/index.html">Guides</a>
+        <a href="../about/index.html">About</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="hero">
+            <div class="hero-inner">
+                <nav class="breadcrumbs" aria-label="Breadcrumb">
+                    <ol><li><a href="../index.html">Home</a></li><li aria-current="page">Firewatch Dashboard</li></ol>
+                </nav>
+                <p class="eyebrow">The main workspace</p>
+                <h1>Firewatch Dashboard</h1>
+                <p class="lede">A calm, browser-based workspace inspired by the lookout towers of Firewatch. Clock, timer, task log, and soundtrack in one screen.</p>
+                <div class="hero-actions">
+        <a class="button button-primary" href="../index.html">Open the dashboard</a>
+        <a class="button button-secondary" href="../study-dashboard/index.html">See the study setup</a>
+                </div>
+                <p class="hero-note">Fan-made and free. No account needed.</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-inner split">
+                <div class="prose">
+                    <h2>A focus workspace with a Firewatch mood</h2>
+                    <p>The Firewatch Dashboard is a single-page workspace built for deep work. It keeps the interface quiet: a large clock, a small set of tools, and a background that changes with your mood or the time of day.</p>
+                    <p>It is a fan-made tribute, not an official Campo Santo or Valve product. The goal is not to recreate the game. It is to borrow the feeling of a lookout tower at sunset and turn it into a place where starting work feels a little easier.</p>
+                    <p>Everything runs in the browser with no build step and no framework. Your settings and tasks are stored locally, so there is no account to create.</p>
+                </div>
+                <aside class="panel">
+                    <h3>Best for</h3>
+                    <ul>
+                        <li>Students who need a study timer</li>
+                        <li>Writers who want a quiet clock</li>
+                        <li>Programmers between long tasks</li>
+                        <li>Anyone who likes ambient sound</li>
+                        <li>People who prefer local-first tools</li>
+                    </ul>
+                </aside>
+            </div>
+        </section>
+
+        <section class="section section--alt">
+            <div class="section-inner">
+                <div class="section-head">
+                    <h2>What you can do in one screen</h2>
+                    <p>The dashboard is deliberately small. Each tool has one job, and the tools share the same calm visual language.</p>
+                </div>
+                <div class="card-grid">
+                    <article class="card">
+                        <h3>Read the time</h3>
+                        <p>A large live clock with an optional seconds display, a full date, and 12/24-hour modes. Move it to the center, top, or bottom-left, or drag it anywhere.</p>
+                    </article>
+                    <article class="card">
+                        <h3>Run a Pomodoro</h3>
+                        <p>Start a focus session, take a break, and repeat. Custom lengths and a four-session cycle make it useful for both short tasks and long writing blocks.</p>
+                    </article>
+                    <article class="card">
+                        <h3>Measure a session</h3>
+                        <p>Use the stopwatch when you want to count up instead of down. Lap history helps you see where the time actually went.</p>
+                    </article>
+                    <article class="card">
+                        <h3>Keep a short task list</h3>
+                        <p>The Ranger Log holds the day's tasks. Add, complete, delete, and clear finished items without leaving the dashboard.</p>
+                    </article>
+                    <article class="card">
+                        <h3>Play the soundtrack</h3>
+                        <p>Listen to the Firewatch OST with shuffle, repeat, seek, and volume controls, or switch to a lofi radio stream.</p>
+                    </article>
+                    <article class="card">
+                        <h3>Change the atmosphere</h3>
+                        <p>Pick a still wallpaper, the live lake scene, or an auto theme that follows dawn, day, dusk, and night.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-inner prose">
+                <h2>How to start a session</h2>
+                <ol class="steps">
+                    <li><strong>Open the dashboard.</strong> The title card fades on your first click or key press.</li>
+                    <li><strong>Pick one task.</strong> Add it to the Ranger Log so it is out of your head and on the screen.</li>
+                    <li><strong>Choose a timer.</strong> Start a 25-minute Pomodoro, a longer focus block, or the stopwatch.</li>
+                    <li><strong>Set the scene.</strong> Choose a wallpaper, theme, or the live lake scene, then start the soundtrack if you want it.</li>
+                    <li><strong>Work until the timer ends.</strong> When it rings, take a real break before the next session.</li>
+                </ol>
+                <div class="callout">
+                    <p><strong>Shortcuts help.</strong> Press <code>P</code> for Pomodoro, <code>S</code> for the stopwatch, <code>R</code> for the Ranger Log, <code>O</code> for music, and <code>G</code> for settings.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section section--alt">
+            <div class="section-inner prose">
+                <h2>Why the Firewatch aesthetic helps</h2>
+                <p>Most productivity tools compete for attention. They add streaks, badges, notifications, and dashboards inside dashboards. The Firewatch Dashboard goes the other way: fewer controls, softer colors, and a background that feels like a place rather than a spreadsheet.</p>
+                <p>That restraint is the point. A calm interface gives your attention fewer places to escape. The clock stays readable, the timer stays visible, and the soundtrack gives the room a little atmosphere without asking you to manage a playlist.</p>
+                <p>If you want the longer version of this idea, read <a href="../guides/focus-environment/index.html">how to set up a distraction-free study environment</a>.</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-inner">
+                <div class="section-head">
+                    <h2>Keep exploring</h2>
+                    <p>Each part of the dashboard has a dedicated page with setup tips and practical use cases.</p>
+                </div>
+                <div class="card-grid">
+                    <article class="card">
+                        <h3><a href="../study-dashboard/index.html">Study dashboard</a></h3>
+                        <p>How to turn the workspace into a repeatable study setup.</p>
+                    </article>
+                    <article class="card">
+                        <h3><a href="../pomodoro-timer/index.html">Pomodoro timer</a></h3>
+                        <p>Focus lengths, break cycles, and background-tab accuracy.</p>
+                    </article>
+                    <article class="card">
+                        <h3><a href="../study-clock/index.html">Study clock</a></h3>
+                        <p>Clock positions, formats, and ways to keep time visible.</p>
+                    </article>
+                    <article class="card">
+                        <h3><a href="../guides/index.html">Guides</a></h3>
+                        <p>Practical routines for focus, breaks, and a calmer desk.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section section--forest">
+            <div class="section-inner">
+                <div class="cta-band">
+                    <div>
+                        <h2>Open the lookout</h2>
+                        <p>Free, fan-made, and local-first. Start with one task and one timer.</p>
+                    </div>
+                    <a class="button button-primary" href="../index.html">Open the dashboard</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <p class="footer-title">Firewatch Dashboard</p>
+                <p>A quiet, fan-made focus workspace inspired by Firewatch. Unofficial and non-commercial.</p>
+            </div>
+            <nav class="footer-nav" aria-label="Footer navigation">
+                <div>
+                    <p class="footer-heading">Explore</p>
+                    <a href="../study-dashboard/index.html">Study dashboard</a>
+                    <a href="../pomodoro-timer/index.html">Pomodoro timer</a>
+                    <a href="../study-clock/index.html">Study clock</a>
+                    <a href="../firewatch-dashboard/index.html">Firewatch Dashboard</a>
+                </div>
+                <div>
+                    <p class="footer-heading">Learn</p>
+                    <a href="../guides/index.html">Guides</a>
+                    <a href="../guides/pomodoro-technique/index.html">Pomodoro technique</a>
+                    <a href="../guides/study-routine/index.html">Study routine</a>
+                    <a href="../guides/focus-environment/index.html">Focus environment</a>
+                </div>
+                <div>
+                    <p class="footer-heading">Project</p>
+                    <a href="../about/index.html">About and FAQ</a>
+                    <a href="../index.html">Open the dashboard</a>
+                    <a href="https://github.com/Cosmosynth/Firewatch-Clock-Trials" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    <a href="https://github.com/Cosmosynth/Firewatch-Clock-Trials/issues" target="_blank" rel="noopener noreferrer">Report an issue</a>
+                </div>
+            </nav>
+        </div>
+        <div class="footer-bottom">
+            <p>Fan-made. No ads. No revenue. Firewatch and its artwork belong to Campo Santo and Valve.</p>
+            <p>&copy; <span id="year">2026</span> Hasya</p>
+        </div>
+    </footer>
+
+    <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

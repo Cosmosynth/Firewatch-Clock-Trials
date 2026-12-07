@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Study Dashboard — A Calm, Distraction-Free Study Workspace</title>
+    <meta name="description" content="Turn a browser tab into a study dashboard with a live clock, Pomodoro timer, stopwatch, task log, and ambient music. Free, fan-made, and account-free." />
+    <meta name="author" content="Hasya" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#E8734A" />
+    <meta name="color-scheme" content="light" />
+    <link rel="canonical" href="https://firewatch-outpost.vercel.app/study-dashboard" />
+    <link rel="icon" type="image/png" href="../icon/firewatch_icon.png" />
+    <link rel="apple-touch-icon" href="../icon/firewatch_icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Firewatch Dashboard" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Study Dashboard — A Calm, Distraction-Free Study Workspace" />
+    <meta property="og:description" content="Turn a browser tab into a study dashboard with a live clock, Pomodoro timer, stopwatch, task log, and ambient music. Free, fan-made, and account-free." />
+    <meta property="og:url" content="https://firewatch-outpost.vercel.app/study-dashboard" />
+    <meta property="og:image" content="https://firewatch-outpost.vercel.app/wallpapers/og-cover.webp" />
+    <meta property="og:image:type" content="image/webp" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Firewatch Dashboard over a sunset lookout tower" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Study Dashboard — A Calm, Distraction-Free Study Workspace" />
+    <meta name="twitter:description" content="Turn a browser tab into a study dashboard with a live clock, Pomodoro timer, stopwatch, task log, and ambient music. Free, fan-made, and account-free." />
+    <meta name="twitter:image" content="https://firewatch-outpost.vercel.app/wallpapers/og-cover.webp" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../css/pages.css" />
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://firewatch-outpost.vercel.app/#website",
+      "url": "https://firewatch-outpost.vercel.app/",
+      "name": "Firewatch Dashboard",
+      "description": "A fan-made Firewatch-inspired focus dashboard with a live clock, Pomodoro timer, stopwatch, Ranger Log, and the original soundtrack.",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://firewatch-outpost.vercel.app/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://firewatch-outpost.vercel.app/#person",
+      "name": "Hasya",
+      "url": "https://github.com/Cosmosynth",
+      "sameAs": [
+        "https://github.com/Cosmosynth"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://firewatch-outpost.vercel.app/study-dashboard#webpage",
+      "url": "https://firewatch-outpost.vercel.app/study-dashboard",
+      "name": "Study Dashboard",
+      "description": "A calm study dashboard with a live clock, Pomodoro timer, stopwatch, task log, and ambient music.",
+      "isPartOf": {
+        "@id": "https://firewatch-outpost.vercel.app/#website"
+      },
+      "inLanguage": "en",
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://firewatch-outpost.vercel.app/wallpapers/og-cover.webp"
+      },
+      "breadcrumb": {
+        "@id": "https://firewatch-outpost.vercel.app/study-dashboard#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://firewatch-outpost.vercel.app/study-dashboard#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://firewatch-outpost.vercel.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Study dashboard",
+          "item": "https://firewatch-outpost.vercel.app/study-dashboard"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="../index.html" aria-label="Firewatch Dashboard home">
+                <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                    <path d="M16 2 18.5 12 16 10.5 13.5 12 16 2Z" fill="currentColor" />
+                    <rect x="14" y="12" width="4" height="12" rx="1" fill="currentColor" />
+                    <rect x="12" y="18" width="8" height="5" rx="1" fill="currentColor" />
+                    <path d="M16 24 11 30h10L16 24Z" fill="currentColor" />
+                </svg>
+                <span class="brand-name">Firewatch Dashboard</span>
+            </a>
+            <nav class="site-nav" aria-label="Main navigation">
+        <a href="../index.html">Dashboard</a>
+        <a href="../study-dashboard/index.html" aria-current="page">Study dashboard</a>
+        <a href="../pomodoro-timer/index.html">Pomodoro</a>
+        <a href="../study-clock/index.html">Study clock</a>
+        <a href="../guides/index.html">Guides</a>
+        <a href="../about/index.html">About</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="hero">
+            <div class="hero-inner">
+                <nav class="breadcrumbs" aria-label="Breadcrumb">
+                    <ol><li><a href="../index.html">Home</a></li><li aria-current="page">Study dashboard</li></ol>
+                </nav>
+                <p class="eyebrow">Study setup</p>
+                <h1>Study Dashboard</h1>
+                <p class="lede">A study dashboard should reduce decisions, not add them. This one keeps the clock, timer, task list, and music in a single quiet screen.</p>
+                <div class="hero-actions">
+        <a class="button button-primary" href="../index.html">Open the dashboard</a>
+        <a class="button button-secondary" href="../guides/focus-environment/index.html">Read the focus guide</a>
+                </div>
+                <p class="hero-note">Fan-made and free. No account needed.</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-inner prose">
+                <h2>What makes a good study dashboard</h2>
+                <p>A study dashboard is not a second job. It is a small set of tools that answer three questions: what am I doing, how long have I been doing it, and what comes next? If the dashboard makes those answers harder to find, it is working against you.</p>
+                <p>The Firewatch Dashboard is built around four rules:</p>
+                <div class="card-grid">
+                    <article class="card">
+                        <h3>One screen</h3>
+                        <p>The clock, timer, task list, and music live together. You do not need to arrange six windows before you start.</p>
+                    </article>
+                    <article class="card">
+                        <h3>One decision at a time</h3>
+                        <p>Pick a task, pick a length, start. The interface does not ask you to configure a workflow first.</p>
+                    </article>
+                    <article class="card">
+                        <h3>Quiet by default</h3>
+                        <p>No streaks, badges, or notification loops. The screen stays calm even when the work is hard.</p>
+                    </article>
+                    <article class="card">
+                        <h3>Local and private</h3>
+                        <p>Your tasks and settings stay in your browser. There is no account and no server-side profile.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section section--alt">
+            <div class="section-inner">
+                <div class="section-head">
+                    <h2>The tools on this study dashboard</h2>
+                    <p>Everything is optional. Use the whole set, or just the clock and a timer.</p>
+                </div>
+                <div class="card-grid">
+                    <article class="card">
+                        <h3>Study clock</h3>
+                        <p>A large live clock with a full date and optional seconds. Move it out of the way when you need more room.</p>
+                        <p><a href="../study-clock/index.html">More about the study clock</a></p>
+                    </article>
+                    <article class="card">
+                        <h3>Pomodoro timer</h3>
+                        <p>Focus and break cycles with custom lengths. The timer uses timestamps, so it stays accurate in a background tab.</p>
+                        <p><a href="../pomodoro-timer/index.html">More about the Pomodoro timer</a></p>
+                    </article>
+                    <article class="card">
+                        <h3>Stopwatch</h3>
+                        <p>Count up with lap history when you want to measure a session instead of racing a countdown.</p>
+                    </article>
+                    <article class="card">
+                        <h3>Ranger Log</h3>
+                        <p>A short checklist for the day. Add tasks, complete them, and clear finished items when the list gets noisy.</p>
+                    </article>
+                    <article class="card">
+                        <h3>Ambient music</h3>
+                        <p>Play the Firewatch OST or switch to a lofi radio stream. Volume and playback controls stay in the music panel.</p>
+                    </article>
+                    <article class="card">
+                        <h3>Themes</h3>
+                        <p>Choose a wallpaper, the live lake scene, or an auto theme that follows the time of day.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-inner prose">
+                <h2>A simple study session, start to finish</h2>
+                <ol class="steps">
+                    <li><strong>Clear the desk.</strong> Close the tabs you do not need. Put your phone out of reach or face down.</li>
+                    <li><strong>Write the outcome.</strong> Add one concrete task to the Ranger Log. "Read pages 40 to 55" is better than "study history".</li>
+                    <li><strong>Choose a length.</strong> Use 25 minutes if starting is hard, 45 if you are already in the material, or 90 for a deep writing block.</li>
+                    <li><strong>Start the timer and the soundtrack.</strong> Keep the music low enough that it does not become the task.</li>
+                    <li><strong>Take the break.</strong> Stand up, look away from the screen, and return when the break ends.</li>
+                    <li><strong>Write the next step.</strong> Before you close the dashboard, leave a note for the next session.</li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="section section--alt">
+            <div class="section-inner prose">
+                <h2>One tab instead of six</h2>
+                <p>Most study setups grow by accident: a timer in one tab, a task list in another, a playlist in a third, and a clock somewhere on the desk. Each app is reasonable on its own. Together they create a small amount of friction every time you switch.</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Job</th><th>Typical setup</th><th>This dashboard</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Time</td><td>Phone or menu bar</td><td>Large clock on the same screen</td></tr>
+                            <tr><td>Focus timer</td><td>Separate timer app</td><td>Pomodoro panel</td></tr>
+                            <tr><td>Task list</td><td>Notes app or paper</td><td>Ranger Log</td></tr>
+                            <tr><td>Ambience</td><td>Music app or video</td><td>OST player and lofi radio</td></tr>
+                            <tr><td>Atmosphere</td><td>Desktop wallpaper</td><td>Themes and live lake scene</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>The point is not that fewer apps are always better. The point is that a single screen has fewer places to get lost.</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-inner prose">
+                <h2>Make the dashboard yours</h2>
+                <p>Open Settings with <code>G</code> to change the wallpaper, theme, dimmer, fireflies, clock format, clock position, music mode, and Pomodoro defaults. The settings are saved in your browser, so the next session starts the way you left it.</p>
+                <p>If you prefer a minimal setup, hide the music and use only the clock and Pomodoro. If you like a fuller desk, add the Ranger Log and the live lake scene. The dashboard is meant to adapt to the session, not the other way around.</p>
+                <p>For a longer routine, read <a href="../guides/study-routine/index.html">how to build a daily study routine</a>.</p>
+            </div>
+        </section>
+
+        <section class="section section--forest">
+            <div class="section-inner">
+                <div class="cta-band">
+                    <div>
+                        <h2>Set up your next session</h2>
+                        <p>Open the dashboard, add one task, and start a timer. The rest can wait.</p>
+                    </div>
+                    <a class="button button-primary" href="../index.html">Open the dashboard</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <p class="footer-title">Firewatch Dashboard</p>
+                <p>A quiet, fan-made focus workspace inspired by Firewatch. Unofficial and non-commercial.</p>
+            </div>
+            <nav class="footer-nav" aria-label="Footer navigation">
+                <div>
+                    <p class="footer-heading">Explore</p>
+                    <a href="../study-dashboard/index.html">Study dashboard</a>
+                    <a href="../pomodoro-timer/index.html">Pomodoro timer</a>
+                    <a href="../study-clock/index.html">Study clock</a>
+                    <a href="../firewatch-dashboard/index.html">Firewatch Dashboard</a>
+                </div>
+                <div>
+                    <p class="footer-heading">Learn</p>
+                    <a href="../guides/index.html">Guides</a>
+                    <a href="../guides/pomodoro-technique/index.html">Pomodoro technique</a>
+                    <a href="../guides/study-routine/index.html">Study routine</a>
+                    <a href="../guides/focus-environment/index.html">Focus environment</a>
+                </div>
+                <div>
+                    <p class="footer-heading">Project</p>
+                    <a href="../about/index.html">About and FAQ</a>
+                    <a href="../index.html">Open the dashboard</a>
+                    <a href="https://github.com/Cosmosynth/Firewatch-Clock-Trials" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    <a href="https://github.com/Cosmosynth/Firewatch-Clock-Trials/issues" target="_blank" rel="noopener noreferrer">Report an issue</a>
+                </div>
+            </nav>
+        </div>
+        <div class="footer-bottom">
+            <p>Fan-made. No ads. No revenue. Firewatch and its artwork belong to Campo Santo and Valve.</p>
+            <p>&copy; <span id="year">2026</span> Hasya</p>
+        </div>
+    </footer>
+
+    <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
